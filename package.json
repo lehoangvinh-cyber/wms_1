@@ -1,0 +1,12 @@
+{
+  "name": "khobap-offline",
+  "version": "3.1.0",
+  "private": true,
+  "description": "Quản lý kho đồng phục offline, lưu trữ v3 và liên kết nghiệp vụ",
+  "scripts": {
+    "test": "node --test tests/core.test.cjs tests/admin.test.cjs tests/print-forms.test.cjs tests/multi-items.test.cjs",
+    "test:browser": "node --test tests/browser.test.cjs tests/admin-browser.test.cjs tests/multi-items-browser.test.cjs tests/accounts-browser.test.cjs",
+    "build": "node build.cjs"
+  },
+  "engines": { "node": ">=18" }
+}

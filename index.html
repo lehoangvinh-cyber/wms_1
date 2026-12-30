@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>KhoBAP — Quản lý kho & giao hàng</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="print-forms.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Đến nội dung</a>
+  <aside id="sidebar">
+    <button class="icon-button menu-close" data-action="close-menu" aria-label="Đóng menu">×</button>
+    <a href="#dashboard" class="brand"><span class="brand-icon">K</span><span><span id="brand-name">KhoBAP</span><small id="brand-description">QUẢN LÝ KHO ĐỒNG PHỤC</small></span></a>
+    <div class="nav-label">KHÔNG GIAN LÀM VIỆC</div>
+    <nav aria-label="Điều hướng chính">
+      <a href="#dashboard" data-nav="dashboard"><span>◫</span>Tổng quan</a>
+      <a href="#inventory" data-nav="inventory"><span>▦</span>Danh mục & tồn kho</a>
+      <a href="#inbound" data-nav="inbound"><span>↙</span>Nhập kho</a>
+      <a href="#outbound" data-nav="outbound"><span>↗</span>Xuất kho</a>
+      <a href="#debts" data-nav="debts"><span>◷</span>Nợ đồng phục</a>
+      <a href="#deliveries" data-nav="deliveries"><span>⇢</span>Giao hàng</a>
+      <a href="#documents" data-nav="documents"><span>▤</span>Chứng từ & in A4</a>
+      <a href="#branches" data-nav="branches"><span>⌂</span>Danh mục cơ sở</a>
+      <a href="#reports" data-nav="reports"><span>▥</span>Báo cáo theo kỳ</a>
+      <a href="#admin" data-nav="admin"><span>⚙</span>Quản trị</a>
+      <a href="#accounts" data-nav="accounts"><span>♙</span>Tài khoản</a>
+    </nav>
+    <div class="sidebar-bottom"><a href="#backup" data-nav="backup">↥ &nbsp; Sao lưu & phục hồi</a><p>Dữ liệu lưu trên trình duyệt này.<br>Hãy tải bản sao lưu định kỳ.</p><span class="version">PHIÊN BẢN 3.1 · OFFLINE</span></div>
+  </aside>
+  <div id="shell">
+    <header><button id="menu-button" class="icon-button" aria-label="Mở menu" aria-expanded="false">☰</button><div class="breadcrumb">VẬN HÀNH <span>/</span> <strong id="header-title">Tổng quan</strong></div><div id="save-state" class="save-state">● Dữ liệu cục bộ</div><div id="account-menu" class="actions"></div><a href="#backup" class="button small" id="header-backup">Sao lưu dữ liệu</a></header>
+    <div id="notices" aria-live="polite"></div>
+    <main id="main" tabindex="-1"></main>
+    <footer>KhoBAP · Nhập đúng mã, xuất đúng hàng.</footer>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"><div class="modal-head"><div><div class="eyebrow">KHOBAP / THAO TÁC</div><h2 id="modal-title"></h2></div><button type="button" class="icon-button" data-action="close-modal" aria-label="Đóng hộp thoại">×</button></div><div id="modal-content"></div></dialog>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <section id="print-area" aria-label="Phiếu in"></section>
+  <noscript>Vui lòng bật JavaScript để sử dụng KhoBAP.</noscript>
+  <script src="js/seed.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/admin-ui.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="js/print-forms.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

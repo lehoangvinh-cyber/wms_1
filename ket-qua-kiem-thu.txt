@@ -1,0 +1,134 @@
+=== NGHIEP VU VA QUAN TRI ===
+✔ settings upgrade works on existing v3 backup without settings (15.8731ms)
+✔ invalid typography settings are rejected (8.179ms)
+✔ accounts, roles, self-service and restore retain expected access (1802.3344ms)
+✔ invalid account records cannot enter through backup (173.2785ms)
+✔ failed first-admin write never activates authentication (238.5572ms)
+✔ default migration retains 29 products, 15 debts, 19 deliveries with correct SKUs (12.1357ms)
+✔ empty legacy deliveries stay empty (2.5774ms)
+✔ empty v3 database remains empty after reload (6.8644ms)
+✔ malformed storage is preserved and write-protected (3.6489ms)
+✔ invalid legacy shapes do not get replaced with defaults (3.0126ms)
+✔ storage failure rolls back product changes and revision (6.2054ms)
+✔ stale tab cannot overwrite a newer database (6.7411ms)
+✔ outbound needs exact SKU and does not substitute another size (17.8216ms)
+✔ cannot cancel receipt when its stock has been issued (7.8165ms)
+✔ backdated outbound cannot create negative historical stock (6.1792ms)
+✔ cannot reduce opening stock below historical consumption (6.7832ms)
+✔ quantities reject NaN, fractions, zero, infinity, unsafe integers (7.7777ms)
+✔ SKU canonicalization and allowed characters (6.0577ms)
+✔ partial debt payment creates linked outbound, document, and remaining balance (8.304ms)
+✔ cancelling debt payment restores remaining balance (7.9892ms)
+✔ delivery edits retain structured and extra fields (8.7574ms)
+✔ delivery link must use same branch as outbound (7.0691ms)
+✔ linked delivery blocks cancellation until shipment cancelled (7.0736ms)
+✔ no two live deliveries for the same outbound (8.7132ms)
+✔ period report carries earlier movements and excludes later ones (6.4112ms)
+✔ period report ignores cancelled movements and includes boundaries (6.5026ms)
+✔ date validation rejects impossible calendar dates (5.5118ms)
+✔ full backup roundtrip preserves links, drafts, and metadata (13.5789ms)
+✔ restoring corrupt backups cannot alter current state (7.2443ms)
+✔ unknown backup versions are rejected (6.9664ms)
+✔ raw v3 backup can recover exact database (7.9937ms)
+✔ legacy custom debts stay unmapped when match is ambiguous (9.9006ms)
+✔ legacy settled debts without stock evidence retain external fulfillment (11.7473ms)
+✔ search normalization supports Vietnamese without accents (7.7975ms)
+✔ document numbers are readable and never reused after cancellation (7.214ms)
+✔ size and unit are immutable after stock history exists (5.8804ms)
+✔ malformed audit entries are rejected before restore (8.7625ms)
+✔ missing branch references are rejected (8.2485ms)
+✔ legacy sample mapping never overrides a changed size (9.8202ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2371.5662
+
+
+=== TRINH DUYET SOURCE ===
+▶ Quản trị và font chữ trên trình duyệt
+  ✔ Arial mặc định, tùy chọn cỡ chữ và cấu hình được lưu (1405.8647ms)
+  ✔ Thiết lập quản trị viên không có mật khẩu mặc định (276.2287ms)
+  ✔ Tạo tài khoản cho ba vai trò và ghi nhận người thao tác (1077.3977ms)
+  ✔ Đăng nhập sai bị chặn; chỉ xem không có quyền sửa hoặc quản trị (566.7684ms)
+  ✔ Người dùng chỉ xem tự đổi mật khẩu được (582.0358ms)
+  ✔ Nhân viên giao hàng chỉ cập nhật giao hàng (440.4289ms)
+  ✔ Nhân viên kho được thêm hàng, không có quyền sao lưu tài khoản (692.1189ms)
+  ✔ Khóa tài khoản chặn đăng nhập, giữ ít nhất một quản trị viên (1058.3268ms)
+  ✔ Cấu hình in đúng đơn vị và vẫn giữ tài khoản sau tải lại (239.8429ms)
+  ✔ Quản trị trên màn hình điện thoại không tràn trang (600.9971ms)
+✔ Quản trị và font chữ trên trình duyệt (9977.0759ms)
+▶ KhoBAP: kiểm thử trên trình duyệt
+  ✔ Tất cả màn hình mở được, không tải tài nguyên mạng (1272.1783ms)
+  ✔ Phân trang và tìm kiếm không dấu (352.1299ms)
+  ✔ Tạo sản phẩm và nhập kho sinh phiếu in (584.902ms)
+  ✔ Trả nợ từng phần liên kết phiếu xuất và giao hàng (610.8869ms)
+  ✔ Sửa giao hàng không mất trường hệ thống/đồng phục/điện thoại dự phòng (389.8694ms)
+  ✔ Bản in và báo cáo theo kỳ dùng đúng số liệu (602.0241ms)
+  ✔ Hủy phiếu bị chặn khi còn giao hàng; hủy đúng thứ tự hoàn lại tồn và nợ (412.2483ms)
+  ✔ Sao lưu thật, xem trước phục hồi, chặn tệp lỗi (262.6954ms)
+  ✔ Lỗi lưu trình duyệt giữ nguyên dữ liệu và biểu mẫu (297.5618ms)
+  ✔ Lưu nháp tồn tại sau tải lại (382.7531ms)
+  ✔ Dashboard vẫn cập nhật nợ khi mọi mặt hàng đủ tồn (51.0981ms)
+  ✔ Điện thoại không tràn trang và menu đóng được (435.7116ms)
+  ✔ Xóa kho và tải lại không làm dữ liệu mẫu xuất hiện lại (167.146ms)
+✔ KhoBAP: kiểm thử trên trình duyệt (8444.5693ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10453.8242
+
+
+=== TRINH DUYET HTML MOT FILE ===
+▶ Quản trị và font chữ trên trình duyệt
+  ✔ Arial mặc định, tùy chọn cỡ chữ và cấu hình được lưu (1481.6326ms)
+  ✔ Thiết lập quản trị viên không có mật khẩu mặc định (335.6592ms)
+  ✔ Tạo tài khoản cho ba vai trò và ghi nhận người thao tác (1066.8729ms)
+  ✔ Đăng nhập sai bị chặn; chỉ xem không có quyền sửa hoặc quản trị (618.4181ms)
+  ✔ Người dùng chỉ xem tự đổi mật khẩu được (724.3567ms)
+  ✔ Nhân viên giao hàng chỉ cập nhật giao hàng (520.7753ms)
+  ✔ Nhân viên kho được thêm hàng, không có quyền sao lưu tài khoản (695.591ms)
+  ✔ Khóa tài khoản chặn đăng nhập, giữ ít nhất một quản trị viên (1036.2481ms)
+  ✔ Cấu hình in đúng đơn vị và vẫn giữ tài khoản sau tải lại (252.9121ms)
+  ✔ Quản trị trên màn hình điện thoại không tràn trang (626.7479ms)
+✔ Quản trị và font chữ trên trình duyệt (10067.1451ms)
+▶ KhoBAP: kiểm thử trên trình duyệt
+  ✔ Tất cả màn hình mở được, không tải tài nguyên mạng (1259.95ms)
+  ✔ Phân trang và tìm kiếm không dấu (357.5764ms)
+  ✔ Tạo sản phẩm và nhập kho sinh phiếu in (564.2003ms)
+  ✔ Trả nợ từng phần liên kết phiếu xuất và giao hàng (572.153ms)
+  ✔ Sửa giao hàng không mất trường hệ thống/đồng phục/điện thoại dự phòng (400.435ms)
+  ✔ Bản in và báo cáo theo kỳ dùng đúng số liệu (591.5718ms)
+  ✔ Hủy phiếu bị chặn khi còn giao hàng; hủy đúng thứ tự hoàn lại tồn và nợ (453.0869ms)
+  ✔ Sao lưu thật, xem trước phục hồi, chặn tệp lỗi (253.7465ms)
+  ✔ Lỗi lưu trình duyệt giữ nguyên dữ liệu và biểu mẫu (275.0126ms)
+  ✔ Lưu nháp tồn tại sau tải lại (340.5663ms)
+  ✔ Dashboard vẫn cập nhật nợ khi mọi mặt hàng đủ tồn (69.2594ms)
+  ✔ Điện thoại không tràn trang và menu đóng được (448.6993ms)
+  ✔ Xóa kho và tải lại không làm dữ liệu mẫu xuất hiện lại (156.041ms)
+✔ KhoBAP: kiểm thử trên trình duyệt (8428.4163ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10524.9549
+
+=== BO SUNG PHIEU NHIEU MON 30/12/2026 ===
+Nghiep vu / quan tri / mau in / phieu nhieu mon: 55 tests, 55 pass, 0 fail.
+Trinh duyet source: 31 tests (28 kich ban + 3 nhom), 31 pass, 0 fail.
+Trinh duyet HTML mot file: 31 tests (28 kich ban + 3 nhom), 31 pass, 0 fail.
+Kiem tra: them/xoa mon, nhap/xuat chung so phieu, thieu ton hoan toan khong ghi, tong SKU trung, lui ngay, loi luu, huy tung mon, ban nhap moi/cu, giao hang, in A4, dien thoai 390px.
+
+=== DANG NHAP / DANG XUAT / TAI KHOAN ===
+Nghiep vu: 55/55 pass. Trinh duyet source: 32/32 pass. HTML mot file: 32/32 pass.
+Da kiem tra tao quan tri dau tien, tao nguoi dung va vai tro, ten trung, dang xuat xoa phieu in tam, dang nhap lai, tai trang giu tai khoan, chan nguoi dung thuong vao trang tai khoan va man hinh 390 px.
