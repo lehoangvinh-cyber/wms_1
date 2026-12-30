@@ -1,0 +1,125 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+test('Phiếu nhiều món trên trình duyệt', async t => {
+  const browser = await chromium.launch({headless:true, ...(process.env.BROWSER_PATH ? {executablePath:process.env.BROWSER_PATH} : {})});
+  const page = await browser.newPage({viewport:{width:1440,height:1000}});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const url=process.env.KHOBAP_URL || pathToFileURL(path.join(__dirname,'../index.html')).href;
+  const close=()=>page.locator('#modal .modal-head [data-action=close-modal]').click();
+  const submit=()=>page.locator('#modal button[type=submit]').click();
+  const line=i=>page.locator('[data-movement-line]').nth(i);
+  const fillLine=async(i,sku,qty)=>{await line(i).locator('[name=sku]').selectOption(sku);await line(i).locator('[name=qty]').fill(String(qty));};
+  let outbound;
+  try {
+    await page.goto(url);
+    await page.waitForSelector('h1');
+    await page.evaluate(()=>{
+      KhoBAP.store.restore(KhoBAP.core.empty());
+      KhoBAP.store.transact('fixture',db=>{
+        for(const [sku,size] of [['TEST-M3','3'],['TEST-M5','5']]) KhoBAP.core.product(db,{sku,name:'Áo học sinh size '+size,category:'Đồng phục Học sinh',size,unit:'Áo',opening:10,minStock:0});
+      });
+      location.hash='inbound';
+    });
+    await t.test('Thêm/xóa món giữ dữ liệu đã nhập; nhập nhiều món chung một phiếu',async()=>{
+      await page.locator('[data-action=new-in]').click();
+      await page.locator('#modal [name=partner]').fill('Xưởng nhiều món');
+      await fillLine(0,'TEST-M3',5);
+      await page.locator('[data-action=add-movement-line]').click();
+      await fillLine(1,'TEST-M5',99);
+      await page.locator('[data-action=add-movement-line]').click();
+      await fillLine(2,'TEST-M5',6);
+      await line(1).locator('[data-action=remove-movement-line]').click();
+      assert.equal(await line(0).locator('[name=qty]').inputValue(),'5');
+      assert.equal(await line(1).locator('[name=qty]').inputValue(),'6');
+      assert.equal(await line(1).locator('[data-line-label]').innerText(),'Món 2');
+      assert.match(await line(1).locator('.movement-stock').innerText(),/10 Áo/);
+      await submit();
+      await page.waitForSelector('#modal .print-preview');
+      assert.equal(await page.locator('#modal .print-preview tbody tr').count(),2);
+      const result=await page.evaluate(()=>({docs:KhoBAP.store.get().documents,moves:KhoBAP.store.get().movements,stock:KhoBAP.core.summary(KhoBAP.store.get()).map(p=>p.current)}));
+      assert.equal(result.docs.length,1);
+      assert.equal(result.docs[0].lines.length,2);
+      assert.ok(result.moves.every(m=>m.documentId===result.docs[0].id));
+      assert.deepEqual(result.stock,[15,16]);
+      await close();
+    });
+    await t.test('Thiếu tồn một món giữ cả biểu mẫu và không ghi một phần phiếu',async()=>{
+      await page.locator('a[data-nav=documents]').click();
+      await page.locator('[data-action=new-out]').click();
+      await page.locator('#modal [name=branch]').fill('Cơ sở nhiều món');
+      await fillLine(0,'TEST-M3',2);
+      await page.locator('[data-action=add-movement-line]').click();
+      await fillLine(1,'TEST-M5',17);
+      const before=await page.evaluate(()=>JSON.stringify(KhoBAP.store.get()));
+      await submit();
+      await page.waitForFunction(()=>document.getElementById('form-error').textContent.includes('tồn kho âm'));
+      assert.equal(await page.evaluate(()=>JSON.stringify(KhoBAP.store.get())),before);
+      assert.equal(await line(0).locator('[name=qty]').inputValue(),'2');
+      assert.equal(await line(1).locator('[name=qty]').inputValue(),'17');
+      await line(1).locator('[name=qty]').fill('3');
+      await submit();
+      await page.waitForSelector('#modal [data-print-template=student]');
+      assert.equal(await page.locator('#modal .legacy-table tbody tr').count(),2);
+      const printed=await page.locator('#modal .legacy-table').innerText();
+      assert.match(printed,/TEST-M3/); assert.match(printed,/TEST-M5/);
+      const result=await page.evaluate(()=>({docs:KhoBAP.store.get().documents,stock:KhoBAP.core.summary(KhoBAP.store.get()).map(p=>p.current)}));
+      assert.equal(result.docs.length,2);
+      outbound=result.docs.find(d=>d.type==='out');
+      assert.equal(outbound.lines.length,2);
+      assert.deepEqual(result.stock,[13,13]);
+      await close();
+    });
+    await t.test('Lưu nháp nhiều món và nháp cũ một món đều mở lại đúng',async()=>{
+      await page.locator('[data-action=new-out]').click();
+      await page.locator('#modal [name=branch]').fill('Cơ sở bản nháp');
+      await fillLine(0,'TEST-M3',4);
+      await page.locator('[data-action=add-movement-line]').click();
+      await fillLine(1,'TEST-M5',5);
+      await page.locator('[data-action=save-draft]').click();
+      await page.reload();
+      await page.locator('[data-action=new-out]').click();
+      assert.equal(await page.locator('[data-movement-line]').count(),2);
+      assert.equal(await line(0).locator('[name=qty]').inputValue(),'4');
+      assert.equal(await line(1).locator('[name=sku]').inputValue(),'TEST-M5');
+      assert.equal(await page.locator('#modal [name=branch]').inputValue(),'Cơ sở bản nháp');
+      await close();
+      await page.evaluate(()=>KhoBAP.store.transact('Nháp cũ',db=>db.drafts.out={sku:'TEST-M3',qty:'7',branch:'Cơ sở nháp cũ'}));
+      await page.locator('[data-action=new-out]').click();
+      assert.equal(await page.locator('[data-movement-line]').count(),1);
+      assert.equal(await line(0).locator('[name=qty]').inputValue(),'7');
+      await close();
+    });
+    await t.test('Giao hàng và bản in A4 nhận đủ các món từ cùng phiếu',async()=>{
+      await page.locator('[data-action=delivery-from-document][data-id="'+outbound.id+'"]').click();
+      const uniform=await page.locator('#modal [name=uniform]').inputValue();
+      assert.match(uniform,/size 3.*× 2/); assert.match(uniform,/size 5.*× 3/);
+      assert.equal(await page.locator('#modal [name=documentId]').inputValue(),outbound.id);
+      await close();
+      const print=await page.evaluate(id=>{
+        window.print=()=>{};
+        KhoBAP.app.printDocument(id);
+        return {rows:document.querySelectorAll('#print-area tbody tr').length,text:document.getElementById('print-area').innerText};
+      },outbound.id);
+      assert.equal(print.rows,2); assert.match(print.text,/TEST-M3/); assert.match(print.text,/TEST-M5/);
+    });
+    await t.test('Màn hình điện thoại thêm/xóa món không tràn và không mất dữ liệu',async()=>{
+      await page.setViewportSize({width:390,height:844});
+      await page.locator('[data-action=new-out]').click();
+      await fillLine(0,'TEST-M3',1);
+      await page.locator('[data-action=add-movement-line]').click();
+      await fillLine(1,'TEST-M5',2);
+      assert.ok(await page.locator('#modal').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await line(0).locator('[data-action=remove-movement-line]').click();
+      assert.equal(await line(0).locator('[name=sku]').inputValue(),'TEST-M5');
+      await line(0).locator('[data-action=remove-movement-line]').click();
+      assert.equal(await page.locator('[data-movement-line]').count(),1);
+      assert.match(await page.locator('#form-error').innerText(),/ít nhất một món/);
+      await close();
+    });
+    assert.deepEqual(errors,[]);
+  } finally {await browser.close();}
+});
