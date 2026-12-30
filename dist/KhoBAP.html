@@ -1,0 +1,4317 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>KhoBAP — Quản lý kho & giao hàng</title>
+  <style>:root {
+  --nav:#132a32;
+  --nav-muted:#95adb4;
+  --ink:#172e36;
+  --muted:#64787e;
+  --line:#dce5e6;
+  --bg:#f3f6f5;
+  --green:#197564;
+  --green-soft:#e8f3ee;
+  --red:#b33b3f;
+  --amber:#a06813;
+  --radius:13px;
+  --ui-font:Arial, Helvetica, sans-serif;
+  --ui-size:15px;
+  --text-scale:1.0714285714;
+  --print-font:"Times New Roman", Times, serif
+}
+.brand, h1, h2, .eyebrow, .nav-label, th { letter-spacing:normal; }
+.brand small, .version { letter-spacing:.4px; }
+.account-label { font-size:12px; line-height:1.35; max-width:140px; overflow-wrap:anywhere; }
+.account-label small { display:block; color:var(--muted); font-size:10px; }
+.role-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+.role-grid p { font-size:13px; color:var(--muted); margin:8px 0 0; }
+.font-sample { padding:18px; background:var(--bg); border:1px solid var(--line); border-radius:8px; margin-top:22px; }
+.font-sample p { margin:8px 0; }
+.login-panel { max-width:500px; margin:45px auto; }
+.login-panel .panel-body { padding:32px; }
+.auth-locked nav, .auth-locked .sidebar-bottom>a { display:none; }
+[hidden] { display:none !important; }
+.admin-log-filters { margin-bottom:0; }
+* {
+  box-sizing:border-box
+}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--ui-font);
+  font-size:var(--ui-size);
+  line-height:1.5
+}
+button,input,select,textarea {
+  font:inherit
+}
+button,a,input,select,textarea {
+  touch-action:manipulation
+}
+button,a {
+  -webkit-tap-highlight-color:transparent
+}
+button {
+  cursor:pointer
+}
+a {
+  color:inherit;
+  text-decoration:none
+}
+button:disabled {
+  opacity:.5;
+  cursor:not-allowed
+}
+:focus-visible {
+  outline:3px solid #56a99c;
+  outline-offset:3px
+}
+#sidebar {
+  position:fixed;
+  width:242px;
+  inset:0 auto 0 0;
+  background:var(--nav);
+  color:#dce6e6;
+  padding:30px 16px;
+  display:flex;
+  flex-direction:column;
+  z-index:30
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:24px;
+  font-weight:700;
+  padding:0 12px 33px;
+  letter-spacing:-1px
+}
+.brand small {
+  display:block;
+  font-size:8px;
+  font-weight:600;
+  letter-spacing:1.4px;
+  color:#9bb8bb;
+  margin-top:3px
+}
+.brand-icon {
+  width:37px;
+  height:40px;
+  background:#d9eeaa;
+  color:#254137;
+  border-radius:10px;
+  font-size:26px;
+  display:grid;
+  place-items:center;
+  transform:rotate(-5deg)
+}
+.nav-label {
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:1.4px;
+  color:var(--nav-muted);
+  padding:0 15px;
+  margin-bottom:12px
+}
+nav {
+  display:flex;
+  flex-direction:column;
+  gap:4px
+}
+nav a,.sidebar-bottom>a {
+  padding:11px 14px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  border-radius:9px;
+  font-size:13px;
+  font-weight:600;
+  color:#bacdd0
+}
+nav a>span {
+  font-size:20px;
+  width:20px;
+  font-weight:400;
+  text-align:center;
+  line-height:20px
+}
+nav a:hover,.sidebar-bottom>a:hover {
+  background:#244049;
+  color:#fff
+}
+nav a.active,.sidebar-bottom>a.active {
+  background:#d9eeaa;
+  color:#21392d
+}
+.sidebar-bottom {
+  margin-top:auto;
+  padding-top:30px
+}
+.sidebar-bottom p {
+  font-size:11px;
+  color:var(--nav-muted);
+  padding:10px 14px;
+  line-height:1.8
+}
+.version {
+  font-size:8px;
+  letter-spacing:1.4px;
+  color:#87a4ab;
+  padding-left:14px
+}
+#shell {
+  margin-left:242px;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column
+}
+header {
+  height:77px;
+  border-bottom:1px solid var(--line);
+  background:#fff;
+  display:flex;
+  gap:20px;
+  align-items:center;
+  padding:0 36px
+}
+.breadcrumb {
+  font-size:10px;
+  letter-spacing:1px;
+  color:var(--muted)
+}
+.breadcrumb span {
+  margin:0 12px;
+  color:#b7c4c5
+}
+.breadcrumb strong {
+  font-size:12px;
+  letter-spacing:0;
+  font-weight:600;
+  color:var(--ink)
+}
+.save-state {
+  margin-left:auto;
+  color:var(--green);
+  font-size:11px
+}
+.save-state.error {
+  color:var(--red)
+}
+#menu-button {
+  display:none
+}
+main {
+  padding:32px 36px;
+  max-width:1800px;
+  width:100%;
+  margin:auto;
+  flex:1
+}
+footer {
+  padding:15px 36px;
+  color:#8a9b9f;
+  font-size:10px;
+  border-top:1px solid var(--line)
+}
+h1,h2,h3,p {
+  margin-top:0
+}
+h1 {
+  font-size:27px;
+  line-height:1.25;
+  letter-spacing:-.9px;
+  margin-bottom:8px
+}
+h2 {
+  font-size:18px;
+  letter-spacing:-.3px;
+  margin-bottom:6px
+}
+h3 {
+  font-size:14px;
+  margin:0
+}
+.eyebrow {
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:1.8px;
+  color:var(--green);
+  margin-bottom:9px
+}
+.subtitle {
+  font-size:12px;
+  color:var(--muted);
+  margin:0
+}
+.page-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:27px
+}
+.actions {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap
+}
+.button,button.button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:white;
+  padding:9px 13px;
+  color:var(--ink);
+  font-size:12px;
+  font-weight:600;
+  line-height:1.5;
+  white-space:nowrap
+}
+.button:hover {
+  background:#f0f5f3
+}
+.button.primary {
+  background:var(--green);
+  border-color:var(--green);
+  color:white
+}
+.button.primary:hover {
+  background:#125f50
+}
+.button.danger {
+  color:var(--red);
+  border-color:#edcdd0
+}
+.button.small {
+  padding:7px 10px;
+  font-size:11px
+}
+.button.text {
+  border-color:transparent;
+  background:transparent;
+  color:var(--green);
+  padding:5px
+}
+.icon-button {
+  border:0;
+  background:transparent;
+  font-size:25px;
+  line-height:1;
+  padding:8px;
+  color:var(--muted)
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:22px
+}
+.stat,.panel {
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:var(--radius)
+}
+.stat {
+  padding:21px;
+  position:relative;
+  overflow:hidden
+}
+.stat-label {
+  font-size:11px;
+  color:var(--muted);
+  font-weight:600
+}
+.stat-value {
+  font-size:33px;
+  line-height:1.25;
+  letter-spacing:-1px;
+  font-weight:700;
+  margin:13px 0 9px
+}
+.stat-note {
+  font-size:10px;
+  color:var(--muted)
+}
+.stat:nth-child(2) {
+  background:#e9f1df;
+  border-color:#d6e3c6
+}
+.stat:nth-child(2) .stat-value {
+  color:#4c6934
+}
+.stat:nth-child(3) .stat-value {
+  color:var(--amber)
+}
+.stat:nth-child(4) .stat-value {
+  color:var(--green)
+}
+.panel {
+  margin-bottom:20px;
+  overflow:hidden
+}
+.panel-head {
+  padding:19px 22px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px
+}
+.panel-head p {
+  font-size:11px;
+  color:var(--muted);
+  margin:5px 0 0
+}
+.panel-body {
+  padding:22px
+}
+.grid-two {
+  display:grid;
+  grid-template-columns:1.2fr 1fr;
+  gap:20px
+}
+.grid-two.equal {
+  grid-template-columns:1fr 1fr
+}
+.filters {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:17px
+}
+.filters .search {
+  flex:1;
+  min-width:200px
+}
+.filters label {
+  font-size:10px;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:7px
+}
+input,select,textarea {
+  border:1px solid #cfdadc;
+  border-radius:8px;
+  background:#fff;
+  color:var(--ink);
+  padding:10px 11px;
+  max-width:100%;
+  outline:none
+}
+input:focus,select:focus,textarea:focus {
+  border-color:var(--green);
+  box-shadow:0 0 0 2px #19756415
+}
+input:read-only {
+  background:#f2f5f4;
+  color:var(--muted)
+}
+textarea {
+  resize:vertical;
+  min-height:76px
+}
+.filters input,.filters select {
+  font-size:12px;
+  padding:9px 11px
+}
+.table-scroll {
+  overflow:auto
+}
+table {
+  width:100%;
+  border-collapse:collapse;
+  text-align:left;
+  white-space:normal
+}
+th {
+  font-size:9px;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  color:#71858b;
+  background:#f8faf9;
+  font-weight:600;
+  padding:13px 16px;
+  border-bottom:1px solid var(--line);
+  white-space:nowrap
+}
+td {
+  font-size:12px;
+  padding:14px 16px;
+  border-bottom:1px solid #edf1ef;
+  vertical-align:middle
+}
+tbody tr:last-child td {
+  border-bottom:0
+}
+tbody tr:hover {
+  background:#f9fbfa
+}
+td.num,th.num {
+  text-align:right;
+  font-variant-numeric:tabular-nums
+}
+.mono {
+  font-family:Consolas,monospace;
+  font-size:11px;
+  color:#546c75
+}
+.muted {
+  color:var(--muted)
+}
+.tiny {
+  font-size:10px
+}
+.cell-title {
+  font-weight:600;
+  max-width:320px;
+  min-width:130px
+}
+.cell-sub {
+  font-size:10px;
+  color:var(--muted);
+  margin-top:3px
+}
+.row-actions {
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+  min-width:90px
+}
+.row-actions .button {
+  font-size:10px;
+  padding:5px 8px
+}
+.badge {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 8px;
+  border-radius:5px;
+  font-size:9px;
+  font-weight:600;
+  white-space:nowrap;
+  background:#edf1f1;
+  color:#657c82
+}
+.badge.ok,.badge.delivered,.badge.settled {
+  background:#e7f3eb;
+  color:#287251
+}
+.badge.low,.badge.pending,.badge.partial {
+  background:#fff3dc;
+  color:#a26c1c
+}
+.badge.out,.badge.cancelled,.badge.unmapped {
+  background:#fbe9e9;
+  color:#aa4444
+}
+.badge.shipping {
+  background:#e6effd;
+  color:#315da3
+}
+.stock {
+  font-size:14px;
+  font-weight:700
+}
+.stock.low {
+  color:var(--amber)
+}
+.stock.out {
+  color:var(--red)
+}
+.empty {
+  padding:46px 22px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px
+}
+.pagination {
+  padding:13px 18px;
+  border-top:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:11px;
+  color:var(--muted);
+  gap:10px
+}
+.pagination .actions {
+  gap:6px
+}
+.pagination select {
+  font-size:11px;
+  padding:6px
+}
+.unit-chip {
+  display:inline-flex;
+  margin:4px 7px 4px 0;
+  padding:8px 11px;
+  background:#f1f6f3;
+  border-radius:7px;
+  font-size:12px
+}
+.unit-chip strong {
+  margin-right:5px
+}
+.text-block {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.9
+}
+.note {
+  padding:12px 15px;
+  border:1px solid #dce7cf;
+  background:#f2f7eb;
+  color:#4f693b;
+  border-radius:9px;
+  font-size:12px;
+  line-height:1.7;
+  margin-bottom:16px
+}
+.note.warning {
+  border-color:#ead8ad;
+  background:#fff8e8;
+  color:#856126
+}
+.note.error {
+  border-color:#e9c4c5;
+  background:#fff0ef;
+  color:#9b383a
+}
+.notice {
+  margin:16px 36px 0;
+  padding:12px 16px;
+  border-radius:9px;
+  background:#e8f3ee;
+  border:1px solid #d1e6d9;
+  font-size:12px;
+  display:flex;
+  align-items:flex-start;
+  gap:12px
+}
+.notice.error {
+  background:#fff0ef;
+  border-color:#e9c4c5;
+  color:#9b383a
+}
+.notice p {
+  flex:1;
+  margin:0
+}
+.notice button {
+  font-size:17px;
+  padding:0 4px
+}
+.list-row {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:13px 0;
+  border-bottom:1px solid #edf1ef;
+  font-size:12px
+}
+.list-row:last-child {
+  border:0
+}
+.list-row strong {
+  font-weight:600
+}
+.modal-head {
+  padding:22px 25px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px
+}
+.modal-head h2 {
+  margin:0;
+  font-size:20px
+}
+dialog {
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:0 25px 100px #10242f33;
+  padding:0;
+  width:min(720px,calc(100% - 30px));
+  max-height:90vh;
+  overflow:auto;
+  color:var(--ink)
+}
+dialog::backdrop {
+  background:#10262d88;
+  backdrop-filter:blur(3px)
+}
+.form-body {
+  padding:24px
+}
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px
+}
+.field {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:11px;
+  font-weight:600
+}
+.field.full {
+  grid-column:1/-1
+}
+.movement-items { min-width:0; }
+.movement-items>p { margin:0 0 8px; font-weight:400; }
+.movement-items-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.movement-line { padding:14px; border:1px solid var(--line); border-radius:10px; margin-bottom:10px; background:#f8faf9; }
+.movement-line>.movement-items-heading { margin-bottom:12px; }
+.movement-line .field { min-width:0; }
+.movement-stock { margin-top:8px; font-weight:400; }
+header { flex-wrap:wrap; }
+#account-menu { flex-wrap:wrap; justify-content:flex-end; }
+@media(max-width:760px) { #account-menu { max-width:100%; } #save-state { display:none; } }
+.field small {
+  font-weight:400;
+  color:var(--muted);
+  font-size:10px
+}
+.field input,.field select,.field textarea {
+  width:100%;
+  font-size:13px;
+  font-weight:400
+}
+.form-footer {
+  padding:17px 24px;
+  border-top:1px solid var(--line);
+  background:#f8faf9;
+  display:flex;
+  justify-content:flex-end;
+  gap:9px;
+  flex-wrap:wrap
+}
+.form-error:empty {
+  display:none
+}
+.form-error {
+  color:var(--red);
+  background:#fff0ef;
+  border:1px solid #e9c4c5;
+  border-radius:8px;
+  padding:10px 12px;
+  font-size:12px;
+  margin-bottom:16px
+}
+.confirm-copy {
+  font-size:13px;
+  line-height:1.9;
+  white-space:pre-line
+}
+.file-drop {
+  display:block;
+  padding:24px;
+  border:1px dashed #a6bdb2;
+  border-radius:11px;
+  background:#f5f9f5;
+  margin:16px 0
+}
+.file-drop input {
+  background:white;
+  width:100%;
+  margin-top:10px;
+  font-size:12px
+}
+.backup-meta {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:13px;
+  margin:18px 0
+}
+.backup-meta div {
+  padding:12px;
+  background:#f3f7f5;
+  border-radius:8px;
+  font-size:11px
+}
+.backup-meta strong {
+  display:block;
+  font-size:20px;
+  margin-bottom:3px
+}
+#toasts {
+  position:fixed;
+  bottom:22px;
+  right:24px;
+  z-index:100;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-width:420px
+}
+.toast {
+  padding:14px 18px;
+  border:1px solid #486c60;
+  border-radius:10px;
+  color:#fff;
+  background:#21483f;
+  box-shadow:0 8px 30px #142c3320;
+  font-size:12px;
+  white-space:pre-line
+}
+.toast.error {
+  background:#8f3439;
+  border-color:#8f3439
+}
+.print-preview {
+  background:#fff;
+  padding:25px;
+  border:1px solid var(--line);
+  margin:20px;
+  font-family:var(--print-font);
+  color:#111
+}
+.print-preview h1 {
+  font-size:21px;
+  text-align:center;
+  letter-spacing:0
+}
+.print-preview .print-meta {
+  font-size:13px;
+  line-height:1.9;
+  margin:18px 0
+}
+.print-preview table {
+  table-layout:auto
+}
+.print-preview th,.print-preview td {
+  font-family:var(--print-font);
+  color:#111;
+  border:1px solid #444;
+  padding:7px;
+  font-size:12px
+}
+.print-preview th {
+  background:#f2f2f2
+}
+.print-signs {
+  display:flex;
+  justify-content:space-around;
+  text-align:center;
+  margin-top:30px;
+  font-size:13px;
+  min-height:110px
+}
+.print-signs strong {
+  display:block
+}
+.print-watermark {
+  text-align:center;
+  color:#ac3333;
+  font-weight:bold;
+  font-size:20px;
+  margin-bottom:18px
+}
+#print-area {
+  display:none
+}
+.skip-link {
+  position:fixed;
+  top:-60px;
+  left:15px;
+  padding:10px;
+  background:white;
+  z-index:200
+}
+.skip-link:focus {
+  top:10px
+}
+.nowrap {
+  white-space:nowrap
+}
+.right {
+  text-align:right
+}
+.spaced {
+  margin-top:18px
+}
+@media(min-width:1600px) {
+  main {
+    padding:40px 50px
+  }
+  .stats {
+    gap:22px
+  }
+  .stat {
+    padding:25px
+  }
+}
+@media(max-width:1100px) {
+  #sidebar {
+    width:210px;
+    padding-left:10px;
+    padding-right:10px
+  }
+  #shell {
+    margin-left:210px
+  }
+  main {
+    padding:25px 22px
+  }
+  header {
+    padding:0 22px
+  }
+  .stats {
+    gap:10px
+  }
+  .stat {
+    padding:16px
+  }
+  .stat-value {
+    font-size:28px
+  }
+  .grid-two {
+    grid-template-columns:1fr
+  }
+  .notice {
+    margin-left:22px;
+    margin-right:22px
+  }
+  .breadcrumb {
+    letter-spacing:0
+  }
+  .save-state {
+    display:none
+  }
+}
+@media(max-width:760px) {
+  #sidebar {
+    transform:translateX(-100%);
+    transition:transform .2s;
+    width:242px;
+    box-shadow:8px 0 40px #10262d20
+  }
+  body.menu-open #sidebar {
+    transform:translateX(0)
+  }
+  #shell {
+    margin-left:0
+  }
+  #menu-button {
+    display:block
+  }
+  header {
+    height:64px;
+    padding:0 14px;
+    gap:8px
+  }
+  .breadcrumb {
+    font-size:0
+  }
+  .breadcrumb span {
+    display:none
+  }
+  .breadcrumb strong {
+    font-size:12px
+  }
+  header>.button {
+    margin-left:auto;
+    font-size:10px
+  }
+  main {
+    padding:24px 15px
+  }
+  h1 {
+    font-size:24px
+  }
+  .page-head {
+    align-items:flex-start;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:22px
+  }
+  .page-head>.actions {
+    width:100%
+  }
+  .stats {
+    grid-template-columns:1fr 1fr;
+    gap:11px
+  }
+  .stat {
+    padding:16px
+  }
+  .stat-label {
+    font-size:10px
+  }
+  .stat-value {
+    font-size:29px;
+    margin:8px 0
+  }
+  .stat-note {
+    font-size:9px
+  }
+  .panel-head {
+    padding:16px
+  }
+  .panel-body {
+    padding:16px
+  }
+  .grid-two.equal {
+    grid-template-columns:1fr
+  }
+  .form-grid {
+    grid-template-columns:1fr
+  }
+  .field.full {
+    grid-column:auto
+  }
+  .form-body {
+    padding:18px
+  }
+  .modal-head {
+    padding:18px
+  }
+  .form-footer {
+    padding:15px
+  }
+  .notice {
+    margin:12px 15px 0
+  }
+  .filters .search {
+    width:100%;
+    flex-basis:100%
+  }
+  .filters select {
+    max-width:100%;
+    flex:1
+  }
+  .pagination {
+    flex-wrap:wrap
+  }
+  .pagination>.actions {
+    flex-wrap:wrap
+  }
+  td {
+    padding:12px
+  }
+  th {
+    padding:12px
+  }
+  .backup-meta {
+    grid-template-columns:1fr 1fr
+  }
+  #toasts {
+    left:15px;
+    right:15px;
+    bottom:15px;
+    max-width:none
+  }
+  .print-preview {
+    padding:10px;
+    margin:10px;
+    overflow:auto
+  }
+  footer {
+    padding:15px
+  }
+  .row-actions {
+    min-width:120px
+  }
+}
+@page {
+  size:A4 portrait;
+  margin:12mm
+}
+.menu-close {
+  display:none;
+  position:absolute;
+  right:9px;
+  top:10px;
+  color:#dce6e6
+}
+@media(max-width:760px) {
+  #sidebar {
+    visibility:hidden
+  }
+  body.menu-open #sidebar {
+    visibility:visible
+  }
+  .menu-close {
+    display:block
+  }
+}
+@media print {
+  .table-scroll {
+    overflow: visible;
+  }
+  .print-preview .cell-title {
+    min-width: 0;
+    max-width: none;
+  }
+  .print-preview th {
+    white-space: normal;
+  }
+  .print-preview td {
+    overflow-wrap: anywhere;
+  }
+  body {
+    background:white;
+    color:black
+  }
+  #sidebar,#shell,dialog,#toasts,.skip-link,noscript {
+    display:none!important
+  }
+  #print-area {
+    display:block!important
+  }
+  .print-preview {
+    border:0;
+    padding:0;
+    margin:0;
+    overflow:visible
+  }
+  .print-preview table {
+    width:100%
+  }
+  .print-preview thead {
+    display:table-header-group
+  }
+  .print-preview tr {
+    break-inside:avoid
+  }
+  .print-signs {
+    break-inside:avoid
+  }
+  .print-preview th {
+    background:#eee!important;
+    print-color-adjust:exact
+  }
+  .print-watermark {
+    color:black
+  }
+  .print-preview .print-meta {
+    font-size:13px
+  }
+}
+
+.brand, h1, h2, .eyebrow, .nav-label, th { letter-spacing:normal; }
+.brand small, .version { letter-spacing:.4px; }
+.button, .filters input, .filters select, td, .subtitle, .text-block, .note, .notice, .toast { font-size:calc(13px * var(--text-scale)); }
+.cell-sub, .stat-label, .stat-note, .badge, .pagination, .field, .field small, .save-state, .breadcrumb, .breadcrumb strong { font-size:calc(11px * var(--text-scale)); }
+.cell-title, .field input, .field select, .field textarea, nav a, .sidebar-bottom>a { font-size:calc(13px * var(--text-scale)); }
+.eyebrow, .nav-label, th { font-size:calc(11px * var(--text-scale)); }
+@media(max-width:1100px) { .role-grid { grid-template-columns:1fr 1fr; } header { gap:10px; } #account-menu { margin-left:auto; } .breadcrumb { display:none; } }
+@media(max-width:760px) { .role-grid { grid-template-columns:1fr; } .account-label { max-width:90px; font-size:11px; } #account-menu { gap:4px; } #account-menu .button { padding:6px; font-size:10px; } #header-backup { display:none; } .login-panel { margin:15px auto; } .login-panel .panel-body { padding:22px; } }
+@media print { .print-preview, .print-preview th, .print-preview td, .print-preview .cell-title, .print-preview .cell-sub { font-family:var(--print-font); font-size:12px; } }
+header { height:auto; min-height:72px; padding-top:12px; padding-bottom:12px; flex-shrink:0; }
+@media(max-width:760px) { header { min-height:64px; } #account-menu { flex:1; min-width:0; } }
+.auth-screen #sidebar,
+.auth-screen #shell>header,
+.auth-screen #shell>footer,
+.auth-screen #notices { display:none; }
+.auth-screen #shell { margin-left:0; min-height:100vh; min-height:100dvh; }
+.auth-screen #main { display:grid; place-items:center; padding:24px 16px; max-width:none; }
+.auth-screen .login-panel { width:100%; max-width:500px; margin:0; }
+</style>
+  <style>/* Hai biểu mẫu A4 khôi phục theo source HTML ban đầu. */
+dialog.wide-modal { width:min(1100px,calc(100% - 24px)); }
+.legacy-preview-scroll { overflow-x:auto; padding:20px; background:#e9edec; }
+.print-preview.legacy-sheet { width:186mm; min-width:186mm; min-height:270mm; padding:0; margin:0 auto; border:0; background:#fff; color:#000; font-family:var(--print-font); font-size:13px; line-height:1.35; box-sizing:border-box; display:flex; flex-direction:column; box-shadow:0 2px 12px #142c3314; }
+.legacy-sheet>* { flex-shrink:0; }
+.legacy-sheet h1 { font-family:inherit; font-size:20px; line-height:1.3; letter-spacing:0; color:#000; margin:0; text-align:center; }
+.legacy-sheet h1 i { font-weight:400; }
+.legacy-company { font-size:15px; font-weight:700; margin-bottom:4px; }
+.legacy-company-extra { font-size:11px; margin:2px 0 8px; }
+.legacy-staff-title { border:2px solid #166534; text-align:center; padding:6px 3px; margin-bottom:8px; }
+.legacy-staff-branch { text-align:center; font-weight:700; font-size:14px; margin-bottom:4px; }
+.legacy-staff-date { text-align:right; font-size:13px; font-weight:600; margin-bottom:12px; }
+.legacy-sheet .legacy-table { width:100%; border-collapse:collapse; table-layout:fixed; color:#000; }
+.legacy-sheet .legacy-table th, .legacy-sheet .legacy-table td { border:1px solid #000; background:#fff; font-family:inherit; font-size:13px; line-height:1.3; letter-spacing:0; text-transform:none; text-align:center; vertical-align:middle; padding:5px 6px; white-space:normal; overflow-wrap:anywhere; }
+.legacy-sheet .legacy-table th { font-weight:700; }
+.legacy-sheet .legacy-table td { height:30px; }
+.legacy-sheet .legacy-table .legacy-left { text-align:left; }
+.legacy-sheet .legacy-table .legacy-total { color:#dc2626; font-weight:700; font-size:13.5px; }
+.legacy-sheet .legacy-table tbody tr:hover { background:#fff; }
+.legacy-signatures { display:grid; text-align:center; margin-top:32px; font-size:13px; line-height:1.5; break-inside:avoid; }
+.legacy-signatures-staff { grid-template-columns:repeat(4,1fr); gap:8px; min-height:136px; }
+.legacy-signatures strong, .legacy-signatures em, .legacy-signatures span { display:block; }
+.legacy-signatures em { font-size:12px; }
+.legacy-signed-name { margin-top:78px; font-weight:600; }
+.legacy-policy-wrap { margin-top:auto; padding-top:30px; }
+.legacy-policy { border:1px solid #000; padding:10px; width:390px; max-width:100%; font-size:12.5px; line-height:1.3; text-align:left; }
+.legacy-student-top { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; font-size:13.5px; margin-bottom:8px; }
+.legacy-student-top>strong { font-size:15px; }
+.legacy-student-date { text-align:center; font-size:13.5px; margin:6px 0 16px; }
+.legacy-people { font-size:13.5px; margin-bottom:16px; }
+.legacy-people>div { display:flex; align-items:flex-end; gap:8px; margin-top:10px; }
+.legacy-people>div>span:first-child { flex-shrink:0; }
+.legacy-dots { flex:1; border-bottom:1px dotted #000; padding:0 8px 2px; min-height:20px; }
+.legacy-sheet .legacy-student-table th, .legacy-sheet .legacy-student-table td { font-size:12.5px; }
+.legacy-student-table thead i { font-weight:400; }
+.legacy-signatures-student { grid-template-columns:1fr 1fr; justify-content:space-between; gap:120px; padding:0 16px; font-size:13.5px; min-height:150px; }
+.legacy-signatures-student .legacy-signed-name { font-weight:400; }
+.legacy-cancelled td { text-decoration:line-through; color:#555 !important; }
+.print-editor-table { margin-top:22px; }
+.print-editor-table table { min-width:760px; }
+.print-editor-table th, .print-editor-table td { padding:8px; }
+.print-editor-table input, .print-editor-table select { width:100%; min-width:80px; padding:8px; }
+.print-editor-table input[type=number] { min-width:70px; }
+.legacy-preview-scroll .legacy-sheet { padding:10mm 9mm; box-sizing:content-box; }
+@media(max-width:760px) { .legacy-preview-scroll { padding:12px; } }
+@media print {
+  .print-preview.legacy-sheet { width:100%; min-width:0; min-height:270mm; margin:0; padding:0; border:0; box-shadow:none; }
+  .legacy-sheet .legacy-table thead { display:table-header-group; }
+  .legacy-sheet .legacy-table tfoot { display:table-row-group; }
+  .legacy-sheet .legacy-table tr { break-inside:avoid; }
+  .legacy-staff-title { print-color-adjust:exact; }
+  .legacy-sheet .legacy-table .legacy-total { print-color-adjust:exact; }
+  .legacy-policy-wrap { break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Đến nội dung</a>
+  <aside id="sidebar">
+    <button class="icon-button menu-close" data-action="close-menu" aria-label="Đóng menu">×</button>
+    <a href="#dashboard" class="brand"><span class="brand-icon">K</span><span><span id="brand-name">KhoBAP</span><small id="brand-description">QUẢN LÝ KHO ĐỒNG PHỤC</small></span></a>
+    <div class="nav-label">KHÔNG GIAN LÀM VIỆC</div>
+    <nav aria-label="Điều hướng chính">
+      <a href="#dashboard" data-nav="dashboard"><span>◫</span>Tổng quan</a>
+      <a href="#inventory" data-nav="inventory"><span>▦</span>Danh mục & tồn kho</a>
+      <a href="#inbound" data-nav="inbound"><span>↙</span>Nhập kho</a>
+      <a href="#outbound" data-nav="outbound"><span>↗</span>Xuất kho</a>
+      <a href="#debts" data-nav="debts"><span>◷</span>Nợ đồng phục</a>
+      <a href="#deliveries" data-nav="deliveries"><span>⇢</span>Giao hàng</a>
+      <a href="#documents" data-nav="documents"><span>▤</span>Chứng từ & in A4</a>
+      <a href="#branches" data-nav="branches"><span>⌂</span>Danh mục cơ sở</a>
+      <a href="#reports" data-nav="reports"><span>▥</span>Báo cáo theo kỳ</a>
+      <a href="#admin" data-nav="admin"><span>⚙</span>Quản trị</a>
+      <a href="#accounts" data-nav="accounts"><span>♙</span>Tài khoản</a>
+    </nav>
+    <div class="sidebar-bottom"><a href="#backup" data-nav="backup">↥ &nbsp; Sao lưu & phục hồi</a><p>Dữ liệu lưu trên trình duyệt này.<br>Hãy tải bản sao lưu định kỳ.</p><span class="version">PHIÊN BẢN 3.1 · OFFLINE</span></div>
+  </aside>
+  <div id="shell">
+    <header><button id="menu-button" class="icon-button" aria-label="Mở menu" aria-expanded="false">☰</button><div class="breadcrumb">VẬN HÀNH <span>/</span> <strong id="header-title">Tổng quan</strong></div><div id="save-state" class="save-state">● Dữ liệu cục bộ</div><div id="account-menu" class="actions"></div><a href="#backup" class="button small" id="header-backup">Sao lưu dữ liệu</a></header>
+    <div id="notices" aria-live="polite"></div>
+    <main id="main" tabindex="-1"></main>
+    <footer>KhoBAP · Nhập đúng mã, xuất đúng hàng.</footer>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"><div class="modal-head"><div><div class="eyebrow">KHOBAP / THAO TÁC</div><h2 id="modal-title"></h2></div><button type="button" class="icon-button" data-action="close-modal" aria-label="Đóng hộp thoại">×</button></div><div id="modal-content"></div></dialog>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <section id="print-area" aria-label="Phiếu in"></section>
+  <noscript>Vui lòng bật JavaScript để sử dụng KhoBAP.</noscript>
+  <script data-module="js/seed.js">
+window.KhoBAP = window.KhoBAP || {};
+KhoBAP.seed = {
+  "inventory": {
+    "products": [{
+      "sku": "HS-BALO-VS",
+      "name": "Balo học sinh - Vision",
+      "category": "Đồng phục Học sinh",
+      "unit": "Cái",
+      "opening": 210
+    }, {
+      "sku": "HS-TUI-VS",
+      "name": "Túi mền gối - Vision",
+      "category": "Đồng phục Học sinh",
+      "unit": "Cái",
+      "opening": 211
+    }, {
+      "sku": "HS-NON-VS",
+      "name": "Nón học sinh - Vision",
+      "category": "Đồng phục Học sinh",
+      "unit": "Cái",
+      "opening": 191
+    }, {
+      "sku": "HS-TD-VS-S3",
+      "name": "Bộ thể dục Vision áo trắng viền xanh quần đen Size 3 (nợ 2)",
+      "category": "Đồng phục Học sinh",
+      "unit": "Bộ",
+      "opening": 0
+    }, {
+      "sku": "HS-TD-VS-S4",
+      "name": "Bộ thể dục Vision áo trắng viền xanh quần đen Size 4 (nợ 2)",
+      "category": "Đồng phục Học sinh",
+      "unit": "Bộ",
+      "opening": 0
+    }, {
+      "sku": "HS-CARO-BTX-S2",
+      "name": "Bộ áo sọc caro xanh quần xanh đen Nam (Bầu Trời Xanh) Size 2 (nợ 3)",
+      "category": "Đồng phục Học sinh",
+      "unit": "Bộ",
+      "opening": 0
+    }, {
+      "sku": "HS-CARO-BTX-S3",
+      "name": "Bộ áo sọc caro xanh quần xanh đen Nam (Bầu Trời Xanh) Size 3 (nợ 2)",
+      "category": "Đồng phục Học sinh",
+      "unit": "Bộ",
+      "opening": 0
+    }, {
+      "sku": "HS-CARO-BTX-S5",
+      "name": "Bộ áo sọc caro xanh quần xanh đen Nam (Bầu Trời Xanh) Size 5",
+      "category": "Đồng phục Học sinh",
+      "unit": "Bộ",
+      "opening": 38
+    }, {
+      "sku": "HS-THUN-BTX-S4",
+      "name": "Bộ thun xanh Bầu Trời Xanh Size 4 (nợ 2)",
+      "category": "Đồng phục Học sinh",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "HS-THUN-BTX-S5",
+      "name": "Bộ thun xanh Bầu Trời Xanh Size 5 (nợ 3)",
+      "category": "Đồng phục Học sinh",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "HS-VAY-BTX-S5",
+      "name": "Bộ váy nâu Size 5 (nợ 1)",
+      "category": "Đồng phục Học sinh",
+      "unit": "Cái",
+      "opening": 0
+    }, {
+      "sku": "HS-QUAN-BTX-S4",
+      "name": "Bộ quần nâu Size 4 (nợ 2)",
+      "category": "Đồng phục Học sinh",
+      "unit": "Cái",
+      "opening": 0
+    }, {
+      "sku": "HS-QUAN-BTX-S5",
+      "name": "Bộ quần nâu Size 5 (nợ 2)",
+      "category": "Đồng phục Học sinh",
+      "unit": "Cái",
+      "opening": 0
+    }, {
+      "sku": "NV-TR-S",
+      "name": "Áo đồng phục trắng raplan Size S",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-TR-M",
+      "name": "Áo đồng phục trắng raplan Size M",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-TR-L",
+      "name": "Áo đồng phục trắng raplan Size L",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-TR-XL",
+      "name": "Áo đồng phục trắng raplan Size XL",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 2
+    }, {
+      "sku": "NV-TR-XXL",
+      "name": "Áo đồng phục trắng raplan Size XXL",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-TR-3XL",
+      "name": "Áo đồng phục trắng raplan Size 3XL",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-TR-4XL",
+      "name": "Áo đồng phục trắng raplan Size 4XL",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-TR-5XL",
+      "name": "Áo đồng phục trắng raplan Size 5XL",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-X-S",
+      "name": "Áo đồng phục xanh Size S",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-X-M",
+      "name": "Áo đồng phục xanh Size M",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 2
+    }, {
+      "sku": "NV-X-L",
+      "name": "Áo đồng phục xanh Size L",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-X-XL",
+      "name": "Áo đồng phục xanh Size XL",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-X-XXL",
+      "name": "Áo đồng phục xanh Size XXL",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-X-3XL",
+      "name": "Áo đồng phục xanh Size 3XL",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-X-4XL",
+      "name": "Áo đồng phục xanh Size 4XL",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }, {
+      "sku": "NV-X-5XL",
+      "name": "Áo đồng phục xanh Size 5XL",
+      "category": "Đồng phục Nhân viên",
+      "unit": "Áo",
+      "opening": 0
+    }],
+    "inbound": [],
+    "outbound": []
+  },
+  "debts": [{
+    "id": "D-01",
+    "group": "Đồng phục Học sinh",
+    "branch": "Sunview",
+    "date": "2026-12-15",
+    "item": "Bộ thun xanh (Phần áo)",
+    "size": "Size 4",
+    "qty": 2,
+    "person": "Phan Trọng Hiếu",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-02",
+    "group": "Đồng phục Học sinh",
+    "branch": "Sunview",
+    "date": "2026-12-15",
+    "item": "Bộ quần nâu (Phần quần nam)",
+    "size": "Size 4",
+    "qty": 2,
+    "person": "Phan Trọng Hiếu",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-03",
+    "group": "Đồng phục Học sinh",
+    "branch": "Sunview",
+    "date": "2026-12-15",
+    "item": "Bộ thun xanh (Phần áo)",
+    "size": "Size 5",
+    "qty": 1,
+    "person": "Võ Hoàng Lâm",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-04",
+    "group": "Đồng phục Học sinh",
+    "branch": "Sunview",
+    "date": "2026-12-15",
+    "item": "Bộ quần nâu (Phần quần nam)",
+    "size": "Size 5",
+    "qty": 1,
+    "person": "Võ Hoàng Lâm",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-05",
+    "group": "Đồng phục Học sinh",
+    "branch": "Sunview",
+    "date": "2026-12-15",
+    "item": "Bộ thun xanh (Phần áo)",
+    "size": "Size 5",
+    "qty": 1,
+    "person": "Võ Hoàng Bách",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-06",
+    "group": "Đồng phục Học sinh",
+    "branch": "Sunview",
+    "date": "2026-12-15",
+    "item": "Bộ quần nâu (Phần quần nam)",
+    "size": "Size 5",
+    "qty": 1,
+    "person": "Võ Hoàng Bách",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-07",
+    "group": "Đồng phục Học sinh",
+    "branch": "Orchard",
+    "date": "2026-12-15",
+    "item": "Bộ áo sọc caro xanh, quần xanh đen Nam (Bầu Trời Xanh)",
+    "size": "Size 2",
+    "qty": 2,
+    "person": "Nguyễn Vĩnh Kiên",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-08",
+    "group": "Đồng phục Học sinh",
+    "branch": "Orchard",
+    "date": "2026-12-22",
+    "item": "Bộ áo sọc caro xanh, quần xanh đen Nam (Bầu Trời Xanh)",
+    "size": "Size 3",
+    "qty": 2,
+    "person": "Bacob Gia Nam",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-09",
+    "group": "Đồng phục Học sinh",
+    "branch": "Orchard",
+    "date": "2026-12-22",
+    "item": "Bộ thể dục Vision áo trắng viền xanh, quần đen",
+    "size": "Size 3",
+    "qty": 1,
+    "person": "Bacob Gia Nam",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-10",
+    "group": "Đồng phục Học sinh",
+    "branch": "City Gate",
+    "date": "2026-12-15",
+    "item": "Bộ thể dục Vision áo trắng viền xanh, quần đen",
+    "size": "Size 4",
+    "qty": 1,
+    "person": "Hồ Ngọc Đoan Nhi",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-11",
+    "group": "Đồng phục Học sinh",
+    "branch": "City Gate",
+    "date": "2026-12-15",
+    "item": "Bộ thun xanh (Phần áo)",
+    "size": "Size 5",
+    "qty": 1,
+    "person": "Trần Nguyễn Thục Vy",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-12",
+    "group": "Đồng phục Học sinh",
+    "branch": "City Gate",
+    "date": "2026-12-15",
+    "item": "Bộ váy nâu (Phần váy nữ)",
+    "size": "Size 5",
+    "qty": 1,
+    "person": "Trần Nguyễn Thục Vy",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-13",
+    "group": "Đồng phục Học sinh",
+    "branch": "New City",
+    "date": "2026-12-15",
+    "item": "Bộ thể dục Vision áo trắng viền xanh, quần đen",
+    "size": "Size 4",
+    "qty": 1,
+    "person": "Bùi Quang Đăng",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-14",
+    "group": "Đồng phục Học sinh",
+    "branch": "New City",
+    "date": "2026-12-15",
+    "item": "Bộ thể dục Vision áo trắng viền xanh, quần đen",
+    "size": "Size 3",
+    "qty": 1,
+    "person": "Trần Mạnh Hùng",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }, {
+    "id": "D-15",
+    "group": "Đồng phục Học sinh",
+    "branch": "Hưng Phát",
+    "date": "2026-12-15",
+    "item": "Bộ áo sọc caro xanh, quần xanh đen Nam (Bầu Trời Xanh)",
+    "size": "Size 2",
+    "qty": 1,
+    "person": "Trần Minh Quân",
+    "note": "T12 - 2026",
+    "status": "pending"
+  }],
+  "deliveries": [{
+    "id": "GH-01",
+    "system": "Blue Sky Kindergarten",
+    "school": "Hưng Phát",
+    "date": "2026-12-30",
+    "address": "Cao ốc Hưng Phát 1, Số 928 Lê Văn Lương, Xã Nhà Bè, TP. HCM",
+    "receiver": "Đang cập nhật",
+    "phone": "086 620 48 08",
+    "backupPhone": "",
+    "uniform": "KATE Blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Đồng phục: KATE Blue",
+    "status": "pending"
+  }, {
+    "id": "GH-02",
+    "system": "Blue Sky Kindergarten",
+    "school": "Lexington",
+    "date": "2026-12-30",
+    "address": "Lexington Residence, Số 67 Đường Mai Chí Thọ, Phường Bình Trưng, TP. HCM",
+    "receiver": "Đang cập nhật",
+    "phone": "086 620 48 27",
+    "backupPhone": "",
+    "uniform": "KATE Blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Đồng phục: KATE Blue",
+    "status": "pending"
+  }, {
+    "id": "GH-03",
+    "system": "Blue Sky Kindergarten",
+    "school": "New City",
+    "date": "2026-12-30",
+    "address": "Chung cư New City, Số 17 Đường Mai Chí Thọ, Phường An Khánh, TP. HCM",
+    "receiver": "Cô Hân",
+    "phone": "086 620 48 25",
+    "backupPhone": "",
+    "uniform": "KATE Blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Đồng phục: KATE Blue",
+    "status": "pending"
+  }, {
+    "id": "GH-04",
+    "system": "Blue Sky Kindergarten",
+    "school": "Safira",
+    "date": "2026-12-30",
+    "address": "Tầng 1 - 2 Block B, Chung cư Safira, 454 Võ Chí Công, Phường Long Trường, TP.HCM",
+    "receiver": "Cô An",
+    "phone": "086 620 48 59",
+    "backupPhone": "",
+    "uniform": "KATE Blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Đồng phục: KATE Blue",
+    "status": "pending"
+  }, {
+    "id": "GH-05",
+    "system": "Blue Sky Kindergarten",
+    "school": "Orchard",
+    "date": "2026-12-30",
+    "address": "Orchard Parkview, 132 Hồng Hà, Phường Đức Nhuận, TP. HCM",
+    "receiver": "Đang cập nhật",
+    "phone": "086 620 48 78",
+    "backupPhone": "",
+    "uniform": "KATE Blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Đồng phục: KATE Blue",
+    "status": "pending"
+  }, {
+    "id": "GH-06",
+    "system": "Blue Sky Kindergarten",
+    "school": "Sunrise",
+    "date": "2026-12-30",
+    "address": "Block I, Chung cư Sunrise Riverside, Xã Nhà Bè, TP.HCM",
+    "receiver": "Cô Liên",
+    "phone": "0971 848 408",
+    "backupPhone": "",
+    "uniform": "KATE Blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Đồng phục: KATE Blue",
+    "status": "pending"
+  }, {
+    "id": "GH-07",
+    "system": "Blue Sky Kindergarten",
+    "school": "Happy One",
+    "date": "2026-12-30",
+    "address": "Tầng 1, tầng 2, Chung Cư Happy One Central, Số 38A, Đường N8, P. Phú Lợi, TP. HCM",
+    "receiver": "Cô Ly",
+    "phone": "0961 976 277",
+    "backupPhone": "",
+    "uniform": "KATE Blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Đồng phục: KATE Blue",
+    "status": "pending"
+  }, {
+    "id": "GH-08",
+    "system": "Blue Sky Kindergarten",
+    "school": "The Privia",
+    "date": "2026-12-30",
+    "address": "321 An Dương Vương, Phường An Lạc, TP.HCM",
+    "receiver": "Cô Bạch",
+    "phone": "086 620 48 19",
+    "backupPhone": "",
+    "uniform": "KATE Blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Đồng phục: KATE Blue",
+    "status": "pending"
+  }, {
+    "id": "GH-09",
+    "system": "Blue Sky Kindergarten",
+    "school": "City Gate",
+    "date": "2026-12-30",
+    "address": "Block B2, Chung cư City Gate Towers, Số 15 Võ Văn Kiệt, Phường Phú Định, TP. HCM",
+    "receiver": "Cô",
+    "phone": "086 620 48 50",
+    "backupPhone": "",
+    "uniform": "Thun blue & Kate blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Đồng phục: Thun blue & Kate blue",
+    "status": "pending"
+  }, {
+    "id": "GH-10",
+    "system": "Blue Sky Kindergarten",
+    "school": "Sunview Town",
+    "date": "2026-12-30",
+    "address": "Chung cư Sunview Town, Đường Gò Dưa, Phường Hiệp Bình, TP. HCM",
+    "receiver": "Cô Hoa",
+    "phone": "086 620 48 09",
+    "backupPhone": "",
+    "uniform": "Thun blue & Kate blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Đồng phục: Thun blue & Kate blue",
+    "status": "pending"
+  }, {
+    "id": "GH-11",
+    "system": "Blue Sky Kindergarten",
+    "school": "Belleza",
+    "date": "2026-12-30",
+    "address": "Khu căn hộ Belleza, Đường Phạm Hữu Lầu, Phường Tân Mỹ, TP. HCM",
+    "receiver": "Cô Trang",
+    "phone": "086 622 10 39",
+    "backupPhone": "0917.177.422",
+    "uniform": "Thun blue & Kate blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Dự phòng: 0917.177.422 | Đồng phục: Thun blue & Kate blue",
+    "status": "pending"
+  }, {
+    "id": "GH-12",
+    "system": "Blue Sky Kindergarten",
+    "school": "Opal Garden",
+    "date": "2026-12-30",
+    "address": "Block D, Khu căn hộ Opal Garden, Phường Hiệp Bình, TP. HCM",
+    "receiver": "Cô Ánh",
+    "phone": "0356 581 309",
+    "backupPhone": "0938.394.791",
+    "uniform": "Thun blue & Kate blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Dự phòng: 0938.394.791 | Đồng phục: Thun blue & Kate blue",
+    "status": "pending"
+  }, {
+    "id": "GH-13",
+    "system": "Blue Sky Kindergarten",
+    "school": "Opal Riverside",
+    "date": "2026-12-30",
+    "address": "Block A, Khu căn hộ Opal Riverside, Phường Hiệp Bình, TP. HCM",
+    "receiver": "Cô Trà My",
+    "phone": "086 620 48 20",
+    "backupPhone": "0968.855.459",
+    "uniform": "Thun blue & Kate blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Dự phòng: 0968.855.459 | Đồng phục: Thun blue & Kate blue",
+    "status": "pending"
+  }, {
+    "id": "GH-14",
+    "system": "Blue Sky Kindergarten",
+    "school": "Jamila",
+    "date": "2026-12-30",
+    "address": "Block D, Khu căn hộ Jamila, Phường Long Trường, TP. HCM",
+    "receiver": "Huy",
+    "phone": "034 540 80 80",
+    "backupPhone": "",
+    "uniform": "Thun blue & Kate blue",
+    "note": "Hệ thống: Blue Sky Kindergarten | Đồng phục: Thun blue & Kate blue",
+    "status": "pending"
+  }, {
+    "id": "GH-15",
+    "system": "Green World Kindergarten",
+    "school": "Luxcity",
+    "date": "2026-12-30",
+    "address": "Chung cư Luxcity, 528 Huỳnh Tấn Phát, Phường Tân Thuận, TP. HCM",
+    "receiver": "Cô Hoàn",
+    "phone": "086 620 48 10",
+    "backupPhone": "0909.611.042",
+    "uniform": "Thun Green world",
+    "note": "Hệ thống: Green World Kindergarten | Dự phòng: 0909.611.042 | Đồng phục: Thun Green world",
+    "status": "pending"
+  }, {
+    "id": "GH-16",
+    "system": "Green Planet Kindergarten",
+    "school": "Phú Mỹ",
+    "date": "2026-12-30",
+    "address": "Block C, Khu chung cư Belleza, Phạm Hữu Lầu, Phường Tân Mỹ, TP.HCM",
+    "receiver": "Cô Hường",
+    "phone": "032 950 29 29",
+    "backupPhone": "",
+    "uniform": "Thun Green Planet",
+    "note": "Hệ thống: Green Planet Kindergarten | Đồng phục: Thun Green Planet",
+    "status": "pending"
+  }, {
+    "id": "GH-17",
+    "system": "Green Planet Kindergarten",
+    "school": "Diamond Riverside",
+    "date": "2026-12-30",
+    "address": "Block C tầng 1-2-3, Chung cư Diamond Riverside, 1646a Võ Văn Kiệt, Phường Bình Phú, TP. HCM",
+    "receiver": "Cô Như Ý",
+    "phone": "0384 583 669",
+    "backupPhone": "",
+    "uniform": "Thun Green Planet",
+    "note": "Hệ thống: Green Planet Kindergarten | Đồng phục: Thun Green Planet",
+    "status": "pending"
+  }, {
+    "id": "GH-18",
+    "system": "Angels Childcare Center",
+    "school": "Tresor",
+    "date": "2026-12-30",
+    "address": "Chung cư The Tresor, Số 28 - 39 Bến Vân Đồn, Phường Xóm Chiếu, TP. HCM",
+    "receiver": "Cô Tiên",
+    "phone": "086 620 48 11",
+    "backupPhone": "",
+    "uniform": "Kate Angels",
+    "note": "Hệ thống: Angels Childcare Center | Đồng phục: Kate Angels",
+    "status": "pending"
+  }, {
+    "id": "GH-19",
+    "system": "Angels Childcare Center",
+    "school": "Royal",
+    "date": "2026-12-30",
+    "address": "34-35 Bến Vân Đồn, Phường Xóm Chiếu, TP.HCM",
+    "receiver": "Đang cập nhật",
+    "phone": "Đang cập nhật",
+    "backupPhone": "",
+    "uniform": "Kate Angels",
+    "note": "Hệ thống: Angels Childcare Center | Đồng phục: Kate Angels",
+    "status": "pending"
+  }]
+};
+
+</script>
+  <script data-module="js/core.js">
+(function (K) {
+  'use strict';
+
+  const GROUPS = ['Đồng phục Học sinh', 'Đồng phục Nhân viên'];
+  const DEFAULT_SETTINGS = Object.freeze({
+    appName: 'KhoBAP',
+    organization: 'QUẢN LÝ KHO ĐỒNG PHỤC',
+    warehouse: 'Kho đồng phục',
+    address: '',
+    phone: '',
+    defaultDeliverer: '',
+    defaultReceiver: '',
+    defaultMinStock: 5,
+    pageSize: 10,
+    uiFont: 'Arial',
+    fontSize: 15,
+    printFont: 'Times New Roman'
+  });
+  const settings = db => ({
+    ...DEFAULT_SETTINGS,
+    ...(db.settings || {})
+  });
+  const fail = (condition, message) => {
+    if (!condition) throw new Error(message);
+  };
+  const text = value => String(value == null ? '' : value).trim();
+  const fold = value => text(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const date = () => {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  };
+  const uid = prefix => prefix + '-' + (globalThis.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+  const copy = obj => JSON.parse(JSON.stringify(obj));
+  const validDate = value => {
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value || '')) return false;
+    const d = new Date(value + 'T12:00:00Z');
+    return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value;
+  };
+  function integer(value, label, min) {
+    const n = typeof value === 'number' ? value : Number(text(value));
+    fail(text(value) !== '' && Number.isSafeInteger(n) && n >= (min == null ? 1 : min), label + ' phải là số nguyên ' + ((min || 0) === 0 ? 'không âm.' : 'lớn hơn 0.'));
+    return n;
+  }
+  function empty() {
+    return {
+      schemaVersion: 3,
+      revision: 0,
+      updatedAt: new Date().toISOString(),
+      products: [],
+      branches: [],
+      movements: [],
+      debts: [],
+      deliveries: [],
+      documents: [],
+      audit: [],
+      settings: {
+        ...DEFAULT_SETTINGS
+      },
+      drafts: {},
+      meta: {}
+    };
+  }
+  const activeMovements = db => db.movements.filter(m => m.status === 'active');
+  function summary(db, end) {
+    const totals = new Map(db.products.map(p => [p.sku, {
+      ...p,
+      totalIn: 0,
+      totalOut: 0,
+      current: p.opening
+    }]));
+    activeMovements(db).filter(m => !end || m.date <= end).forEach(m => {
+      const p = totals.get(m.sku);
+      if (!p) return;
+      p[m.type === 'in' ? 'totalIn' : 'totalOut'] += m.qty;
+      p.current += (m.type === 'in' ? 1 : -1) * m.qty;
+    });
+    return Array.from(totals.values()).map(p => ({
+      ...p,
+      status: p.current <= 0 ? 'out' : p.current <= p.minStock ? 'low' : 'ok'
+    }));
+  }
+  function debtProgress(db, debt) {
+    const fulfilled = (debt.legacyFulfilledQty || 0) + activeMovements(db).filter(m => m.type === 'out' && m.debtId === debt.id).reduce((s, m) => s + m.qty, 0);
+    return {
+      fulfilled,
+      remaining: debt.qty - fulfilled,
+      status: fulfilled >= debt.qty ? 'settled' : fulfilled > 0 ? 'partial' : 'pending'
+    };
+  }
+  function debtProgressMap(db) {
+    const paid = new Map();
+    activeMovements(db).filter(m => m.type === 'out' && m.debtId).forEach(m => paid.set(m.debtId, (paid.get(m.debtId) || 0) + m.qty));
+    return new Map(db.debts.map(d => {
+      const fulfilled = (d.legacyFulfilledQty || 0) + (paid.get(d.id) || 0);
+      return [d.id, {
+        fulfilled,
+        remaining: d.qty - fulfilled,
+        status: fulfilled >= d.qty ? 'settled' : fulfilled > 0 ? 'partial' : 'pending'
+      }];
+    }));
+  }
+  function report(db, start, end, category) {
+    fail(validDate(start) && validDate(end) && start <= end, 'Khoảng ngày báo cáo không hợp lệ.');
+    const rows = new Map(db.products.filter(p => !category || p.category === category).map(p => [p.sku, {
+      ...p,
+      periodOpening: p.opening,
+      totalIn: 0,
+      totalOut: 0,
+      closing: 0
+    }]));
+    activeMovements(db).forEach(m => {
+      const row = rows.get(m.sku);
+      if (!row || m.date > end) return;
+      if (m.date < start) row.periodOpening += m.type === 'in' ? m.qty : -m.qty;else row[m.type === 'in' ? 'totalIn' : 'totalOut'] += m.qty;
+    });
+    return Array.from(rows.values()).map(row => ({
+      ...row,
+      closing: row.periodOpening + row.totalIn - row.totalOut
+    }));
+  }
+  function validate(db) {
+    fail(db && typeof db === 'object' && db.schemaVersion === 3, 'Phiên bản dữ liệu không được hỗ trợ (cần phiên bản 3).');
+    fail(Number.isSafeInteger(db.revision) && db.revision >= 0, 'Phiên bản cập nhật dữ liệu không hợp lệ.');
+    const config = settings(db);
+    if (db.settings != null) fail(typeof db.settings === 'object' && !Array.isArray(db.settings), 'Cấu hình quản trị không hợp lệ.');
+    ['appName', 'organization', 'warehouse', 'address', 'phone', 'defaultDeliverer', 'defaultReceiver'].forEach(key => fail(typeof config[key] === 'string' && config[key].length <= 300, 'Thông tin cấu hình không hợp lệ: ' + key));
+    fail(text(config.appName) && text(config.organization) && text(config.warehouse), 'Tên ứng dụng, đơn vị và kho không được trống.');
+    fail(['Arial', 'Times New Roman'].includes(config.uiFont) && ['Arial', 'Times New Roman'].includes(config.printFont), 'Font chữ cấu hình không được hỗ trợ.');
+    fail([14, 15, 16, 18].includes(config.fontSize) && [10, 25, 50, 100].includes(config.pageSize), 'Cỡ chữ hoặc số dòng mặc định không hợp lệ.');
+    fail(Number.isSafeInteger(config.defaultMinStock) && config.defaultMinStock >= 0, 'Ngưỡng cảnh báo mặc định không hợp lệ.');
+    ['products', 'branches', 'movements', 'debts', 'deliveries', 'documents', 'audit'].forEach(key => fail(Array.isArray(db[key]) && db[key].length <= 100000, 'Danh sách ' + key + ' không hợp lệ hoặc quá lớn.'));
+    const isText = value => typeof value === 'string';
+    const timestamp = value => isText(value) && Number.isFinite(Date.parse(value));
+    const unique = (rows, key, label) => {
+      const ids = new Set();
+      rows.forEach(row => {
+        fail(row && typeof row === 'object' && isText(row[key]) && text(row[key]) && !ids.has(row[key]), label + ' bị trùng hoặc thiếu mã.');
+        ids.add(row[key]);
+      });
+      return ids;
+    };
+    const skus = unique(db.products, 'sku', 'Sản phẩm');
+    const branchIds = unique(db.branches, 'id', 'Cơ sở');
+    const debtIds = unique(db.debts, 'id', 'Khoản nợ');
+    const docIds = unique(db.documents, 'id', 'Chứng từ');
+    const moveIds = unique(db.movements, 'id', 'Phiếu kho');
+    unique(db.deliveries, 'id', 'Giao hàng');
+    const docMap = new Map(db.documents.map(d => [d.id, d]));
+    const debtMap = new Map(db.debts.map(d => [d.id, d]));
+    const moveMap = new Map(db.movements.map(m => [m.id, m]));
+    db.products.forEach(p => {
+      fail(/^[A-Z0-9][A-Z0-9._-]{0,79}$/.test(p.sku), 'SKU chỉ gồm chữ A-Z, số, dấu chấm, gạch dưới và gạch ngang (tối đa 80 ký tự).');
+      fail(isText(p.name) && isText(p.category) && isText(p.unit) && isText(p.size) && text(p.name) && text(p.category) && text(p.unit), 'Sản phẩm thiếu hoặc sai kiểu tên, nhóm, size, đơn vị tính.');
+      integer(p.opening, 'Tồn đầu', 0);
+      integer(p.minStock, 'Ngưỡng cảnh báo', 0);
+      fail(typeof p.opening === 'number' && typeof p.minStock === 'number', 'Số liệu sản phẩm phải có kiểu số.');
+    });
+    db.branches.forEach(b => fail(isText(b.name) && text(b.name), 'Cơ sở thiếu tên hoặc sai kiểu dữ liệu.'));
+    const checkBranch = id => fail(!id || branchIds.has(id), 'Không tìm thấy cơ sở liên kết.');
+    db.movements.forEach(m => {
+      fail(skus.has(m.sku), 'Phiếu kho tham chiếu SKU không tồn tại: ' + m.sku);
+      fail(['in', 'out'].includes(m.type) && ['active', 'cancelled'].includes(m.status) && validDate(m.date), 'Phiếu kho có ngày, loại hoặc trạng thái không hợp lệ.');
+      fail(timestamp(m.createdAt), 'Phiếu kho thiếu thời điểm tạo hợp lệ.');
+      integer(m.qty, 'Số lượng phiếu');
+      fail(typeof m.qty === 'number', 'Số lượng phiếu phải có kiểu số.');
+      checkBranch(m.branchId);
+      fail(m.type !== 'out' || branchIds.has(m.branchId), 'Phiếu xuất thiếu mã cơ sở nhận.');
+      fail(!m.debtId || debtIds.has(m.debtId), 'Phiếu xuất tham chiếu khoản nợ không tồn tại.');
+      fail(!m.documentId || docIds.has(m.documentId), 'Phiếu kho tham chiếu chứng từ không tồn tại.');
+      if (m.debtId) {
+        const d = debtMap.get(m.debtId);
+        fail(m.type === 'out' && m.sku === d.sku && m.branchId === d.branchId, 'SKU/cơ sở phiếu xuất không khớp khoản nợ.');
+      }
+      if (m.documentId) {
+        const d = docMap.get(m.documentId);
+        fail(d.type === m.type && d.date === m.date && d.lines.some(l => l.movementId === m.id), 'Phiếu kho và chứng từ không khớp.');
+      }
+    });
+    const balances = new Map(db.products.map(p => [p.sku, p.opening]));
+    activeMovements(db).slice().sort((a, b) => a.date.localeCompare(b.date) || text(a.createdAt).localeCompare(text(b.createdAt)) || a.id.localeCompare(b.id)).forEach(m => {
+      const n = balances.get(m.sku) + (m.type === 'in' ? m.qty : -m.qty);
+      fail(Number.isSafeInteger(n) && n >= 0, 'Thao tác làm tồn kho âm hoặc vượt giới hạn số tại SKU ' + m.sku + ' ngày ' + m.date + '.');
+      balances.set(m.sku, n);
+    });
+    const progress = debtProgressMap(db);
+    db.debts.forEach(d => {
+      integer(d.qty, 'Số lượng nợ');
+      integer(d.legacyFulfilledQty || 0, 'Số đã trả cũ', 0);
+      fail(typeof d.qty === 'number' && Number.isSafeInteger(d.legacyFulfilledQty || 0), 'Số lượng nợ phải có kiểu số.');
+      fail(!d.sku || skus.has(d.sku), 'Khoản nợ tham chiếu SKU không tồn tại.');
+      fail(validDate(d.date) && text(d.person) && text(d.item), 'Khoản nợ thiếu ngày, người nhận hoặc tên hàng.');
+      checkBranch(d.branchId);
+      fail(branchIds.has(d.branchId), 'Khoản nợ thiếu mã cơ sở.');
+      fail(progress.get(d.id).remaining >= 0, 'Số đã trả vượt quá số lượng nợ.');
+    });
+    db.documents.forEach(d => {
+      fail(['in', 'out'].includes(d.type) && validDate(d.date) && Array.isArray(d.lines) && d.lines.length > 0 && ['active', 'cancelled'].includes(d.status), 'Chứng từ không hợp lệ.');
+      checkBranch(d.branchId);
+      fail(d.type !== 'out' || branchIds.has(d.branchId), 'Chứng từ xuất thiếu mã cơ sở.');
+      fail(isText(d.number) && text(d.number) && timestamp(d.createdAt), 'Chứng từ thiếu số phiếu hoặc thời điểm tạo hợp lệ.');
+      const lineIds = new Set();
+      if (d.printForm != null) {
+        const meta=d.printForm;
+        fail(d.type==='out' && meta && typeof meta==='object' && !Array.isArray(meta) && ['staff','student'].includes(meta.template),'Cấu hình mẫu phiếu xuất không hợp lệ.');
+        ['company','keeper'].forEach(key=>fail(typeof meta[key]==='string' && meta[key].length<=300,'Thông tin mẫu in không hợp lệ.'));
+        ['roles','notes','colors'].forEach(key=>{
+          fail(meta[key] && typeof meta[key]==='object' && !Array.isArray(meta[key]),'Dữ liệu dòng mẫu in không hợp lệ.');
+          Object.entries(meta[key]).forEach(([id,value])=>fail(d.lines.some(l=>l.movementId===id) && typeof value==='string' && value.length<=500 && (key!=='colors'||['blue','white'].includes(value)),'Dòng mẫu in không khớp phiếu xuất hoặc loại áo không hợp lệ.'));
+        });
+      }
+      d.lines.forEach(l => {
+        const m = moveMap.get(l.movementId);
+        fail(moveIds.has(l.movementId) && !lineIds.has(l.movementId) && m.documentId === d.id && m.sku === l.sku && m.qty === l.qty, 'Dòng chứng từ không khớp phiếu kho.');
+        fail(isText(l.name) && isText(l.unit) && isText(l.size) && (!l.category || isText(l.category)), 'Dòng chứng từ thiếu thông tin sản phẩm.');
+        lineIds.add(l.movementId);
+      });
+      fail(d.status === (d.lines.every(l => moveMap.get(l.movementId).status === 'cancelled') ? 'cancelled' : 'active'), 'Trạng thái chứng từ không khớp phiếu kho.');
+    });
+    db.deliveries.forEach(d => {
+      fail(['pending', 'shipping', 'delivered', 'cancelled'].includes(d.status) && validDate(d.date) && text(d.school) && text(d.address) && text(d.receiver), 'Giao hàng thiếu thông tin hoặc sai trạng thái.');
+      checkBranch(d.branchId);
+      fail(branchIds.has(d.branchId), 'Giao hàng thiếu mã cơ sở.');
+      fail(!d.deliveredAt || timestamp(d.deliveredAt), 'Thời điểm hoàn tất giao hàng không hợp lệ.');
+      fail(!d.documentId || docIds.has(d.documentId) && docMap.get(d.documentId).type === 'out', 'Giao hàng phải liên kết phiếu xuất hợp lệ.');
+      if (d.documentId && d.status !== 'cancelled') fail(docMap.get(d.documentId).status === 'active', 'Giao hàng còn hiệu lực không thể liên kết phiếu xuất đã hủy.');
+    });
+    const liveDocs = db.deliveries.filter(d => d.documentId && d.status !== 'cancelled').map(d => d.documentId);
+    fail(new Set(liveDocs).size === liveDocs.length, 'Một phiếu xuất chỉ được có một giao hàng còn hiệu lực.');
+    fail(db.drafts && typeof db.drafts === 'object' && !Array.isArray(db.drafts), 'Dữ liệu lưu nháp không hợp lệ.');
+    db.audit.forEach(row => fail(row && isText(row.action) && timestamp(row.at), 'Nhật ký thao tác không hợp lệ.'));
+    return db;
+  }
+  function branch(db, raw) {
+    const name = text(raw);
+    fail(name, 'Vui lòng nhập cơ sở.');
+    let found = db.branches.find(b => fold(b.name) === fold(name));
+    if (!found) {
+      found = {
+        id: uid('CS'),
+        name,
+        address: '',
+        receiver: '',
+        phone: ''
+      };
+      db.branches.push(found);
+    }
+    return found;
+  }
+  const bySku = (db, sku) => {
+    const p = db.products.find(p => p.sku === sku);
+    fail(p, 'Không tìm thấy SKU.');
+    return p;
+  };
+  function product(db, raw) {
+    const sku = text(raw.sku).toUpperCase();
+    const old = db.products.find(p => p.sku === (raw.editSku || sku));
+    fail(!raw.editSku || old, 'Mặt hàng đã bị thay đổi.');
+    fail(raw.editSku || !old, 'SKU đã tồn tại.');
+    const record = {
+      ...(old || {}),
+      sku: old ? old.sku : sku,
+      name: text(raw.name),
+      category: text(raw.category),
+      unit: text(raw.unit),
+      size: text(raw.size),
+      opening: integer(raw.opening, 'Tồn đầu', 0),
+      minStock: integer(raw.minStock, 'Ngưỡng cảnh báo', 0),
+      archived: old ? !!old.archived : false
+    };
+    fail(record.name && record.category && record.unit, 'Điền đầy đủ thông tin sản phẩm.');
+    if (old && (old.size !== record.size || old.unit !== record.unit)) fail(!db.movements.some(m => m.sku === old.sku) && !db.debts.some(d => d.sku === old.sku), 'Sản phẩm đã có lịch sử kho hoặc nợ. Hãy tạo SKU mới nếu đổi size hoặc đơn vị tính.');
+    if (old) db.products[db.products.indexOf(old)] = record;else db.products.push(record);
+    return record;
+  }
+  function archiveProduct(db, sku) {
+    const p = bySku(db, sku);
+    p.archived = !p.archived;
+    return p;
+  }
+  function movement(db, raw) {
+    fail(validDate(raw.date), 'Ngày phiếu không hợp lệ.');
+    fail(['in', 'out'].includes(raw.type), 'Loại phiếu không hợp lệ.');
+    const lines = raw.lines == null ? [{sku: raw.sku, qty: raw.qty}] : raw.lines;
+    fail(Array.isArray(lines) && lines.length > 0 && lines.length <= 200, 'Phiếu cần từ 1 đến 200 món.');
+    const items = lines.map((line, i) => {
+      fail(line && typeof line === 'object', 'Món ' + (i + 1) + ' không hợp lệ.');
+      const p = bySku(db, line.sku);
+      fail(!p.archived, 'Sản phẩm đã ngừng sử dụng: ' + p.sku);
+      return {p, qty: integer(line.qty, 'Số lượng món ' + (i + 1))};
+    });
+    const b = raw.branchId ? db.branches.find(b => b.id === raw.branchId) : raw.branch ? branch(db, raw.branch) : null;
+    fail(raw.type !== 'out' || b, 'Phiếu xuất cần chọn cơ sở.');
+    fail(raw.type !== 'in' || text(raw.partner), 'Vui lòng nhập nhà cung cấp.');
+    let debt = null;
+    if (raw.debtId) {
+      fail(items.length === 1, 'Mỗi lần trả nợ chỉ áp dụng cho một khoản nợ và đúng SKU.');
+      const {p, qty} = items[0];
+      debt = db.debts.find(d => d.id === raw.debtId);
+      fail(debt && debt.sku === p.sku && debt.branchId === b.id, 'Khoản nợ không khớp sản phẩm hoặc cơ sở.');
+      fail(qty <= debtProgress(db, debt).remaining, 'Số trả vượt quá số còn nợ.');
+    }
+    const documentId = uid('CT');
+    const createdAt = new Date().toISOString();
+    const common = {
+      type: raw.type,
+      date: raw.date,
+      partner: raw.type === 'in' ? text(raw.partner) : b.name,
+      branchId: b ? b.id : '',
+      note: text(raw.note),
+      status: 'active',
+      debtId: debt ? debt.id : '',
+      documentId,
+      createdAt
+    };
+    const moves = items.map(({p, qty}) => ({...common, id: uid(raw.type === 'in' ? 'NK' : 'XK'), sku: p.sku, qty}));
+    db.movements.push(...moves);
+    const prefix = (raw.type === 'in' ? 'NK' : 'XK') + '-' + raw.date.replace(/-/g, '') + '-';
+    let sequence = db.documents.filter(d => d.type === raw.type && d.date === raw.date).length + 1;
+    while (db.documents.some(d => d.number === prefix + String(sequence).padStart(4, '0'))) sequence++;
+    const doc = {
+      id: documentId,
+      number: prefix + String(sequence).padStart(4, '0'),
+      type: raw.type,
+      date: raw.date,
+      branchId: common.branchId,
+      receiver: text(raw.receiver) || (debt ? debt.person : ''),
+      deliverer: text(raw.deliverer),
+      partner: common.partner,
+      note: common.note,
+      status: 'active',
+      createdAt,
+      lines: items.map(({p, qty}, i) => ({
+        movementId: moves[i].id,
+        sku: p.sku,
+        name: p.name,
+        size: p.size,
+        category: p.category,
+        unit: p.unit,
+        qty
+      }))
+    };
+    db.documents.push(doc);
+    return doc;
+  }
+  function cancelMovement(db, id, reason) {
+    fail(text(reason), 'Vui lòng nhập lý do hủy.');
+    const m = db.movements.find(m => m.id === id);
+    fail(m && m.status === 'active', 'Phiếu không tồn tại hoặc đã hủy.');
+    fail(!db.deliveries.some(d => d.documentId === m.documentId && d.status !== 'cancelled'), 'Hãy hủy giao hàng liên kết trước khi hủy phiếu xuất.');
+    m.status = 'cancelled';
+    m.cancelReason = text(reason);
+    m.cancelledAt = new Date().toISOString();
+    const doc = db.documents.find(d => d.id === m.documentId);
+    if (doc && doc.lines.every(l => db.movements.find(m => m.id === l.movementId).status === 'cancelled')) doc.status = 'cancelled';
+    return m;
+  }
+  function debt(db, raw) {
+    const old = raw.id ? db.debts.find(d => d.id === raw.id) : null;
+    fail(!raw.id || old, 'Không tìm thấy khoản nợ.');
+    const p = bySku(db, raw.sku);
+    const b = branch(db, raw.branch);
+    fail(!p.archived || old && old.sku === p.sku, 'Sản phẩm đã ngừng sử dụng.');
+    const record = {
+      ...(old || {}),
+      id: old ? old.id : uid('NO'),
+      sku: p.sku,
+      item: p.name,
+      size: p.size,
+      group: p.category,
+      branchId: b.id,
+      date: raw.date,
+      person: text(raw.person),
+      qty: integer(raw.qty, 'Số lượng nợ'),
+      note: text(raw.note),
+      legacyFulfilledQty: old ? old.legacyFulfilledQty || 0 : 0
+    };
+    fail(validDate(record.date) && record.person, 'Điền ngày và người nhận hợp lệ.');
+    if (old) {
+      fail(!(activeMovements(db).some(m => m.debtId === old.id) || old.sku && old.legacyFulfilledQty > 0) || old.sku === p.sku && old.branchId === b.id, 'Không đổi SKU/cơ sở của khoản nợ đã xuất hàng; hãy hủy phiếu liên kết trước.');
+      db.debts[db.debts.indexOf(old)] = record;
+    } else db.debts.push(record);
+    return record;
+  }
+  function delivery(db, raw) {
+    const old = raw.id ? db.deliveries.find(d => d.id === raw.id) : null;
+    fail(!raw.id || old, 'Không tìm thấy giao hàng.');
+    const doc = raw.documentId ? db.documents.find(d => d.id === raw.documentId && d.type === 'out' && d.status === 'active') : null;
+    fail(!raw.documentId || doc, 'Phiếu xuất liên kết không hợp lệ.');
+    if (old && old.status === 'delivered') fail(old.documentId === (raw.documentId || ''), 'Hãy mở lại giao hàng trước khi đổi phiếu xuất.');
+    const b = branch(db, raw.branch);
+    if (doc) fail(doc.branchId === b.id, 'Cơ sở giao hàng phải khớp phiếu xuất.');
+    const record = {
+      ...(old || {}),
+      id: old ? old.id : uid('GH'),
+      documentId: doc ? doc.id : '',
+      branchId: b.id,
+      school: b.name,
+      system: text(raw.system),
+      date: raw.date,
+      address: text(raw.address),
+      receiver: text(raw.receiver),
+      phone: text(raw.phone),
+      backupPhone: text(raw.backupPhone),
+      uniform: text(raw.uniform),
+      note: text(raw.note),
+      status: old ? old.status : 'pending',
+      createdAt: old ? old.createdAt : new Date().toISOString()
+    };
+    fail(validDate(record.date) && record.address && record.receiver, 'Điền ngày, địa chỉ và người nhận hợp lệ.');
+    if (old) db.deliveries[db.deliveries.indexOf(old)] = record;else db.deliveries.push(record);
+    return record;
+  }
+  function deliveryStatus(db, id, status) {
+    const d = db.deliveries.find(d => d.id === id);
+    fail(d, 'Không tìm thấy giao hàng.');
+    fail(['pending', 'shipping', 'delivered', 'cancelled'].includes(status), 'Trạng thái không hợp lệ.');
+    d.status = status;
+    d.deliveredAt = status === 'delivered' ? new Date().toISOString() : null;
+    return d;
+  }
+  K.core = {
+    GROUPS,
+    DEFAULT_SETTINGS,
+    settings,
+    fail,
+    text,
+    fold,
+    date,
+    uid,
+    copy,
+    validDate,
+    integer,
+    empty,
+    summary,
+    debtProgress,
+    debtProgressMap,
+    report,
+    validate,
+    branch,
+    product,
+    archiveProduct,
+    movement,
+    cancelMovement,
+    debt,
+    delivery,
+    deliveryStatus
+  };
+})(globalThis.KhoBAP = globalThis.KhoBAP || {});
+
+</script>
+  <script data-module="js/storage.js">
+(function (K) {
+  'use strict';
+
+  const C = K.core,
+    KEY = 'khobap_database_v3',
+    OLD = ['khobap_inventory_v2', 'khobap_debts_v1', 'khobap_deliveries_v2'];
+  let db = null,
+    fingerprint = null,
+    blocked = false;
+  const notices = [];
+  const signature = raw => raw == null ? null : raw;
+  const inferredSize = p => C.text(p.size) || (C.text(p.name).match(/Size[ ]+([A-Za-z0-9]+)/i) || [])[1] || '';
+  function migrate(legacy) {
+    C.fail(legacy && legacy.inventory && Array.isArray(legacy.inventory.products) && Array.isArray(legacy.inventory.inbound) && Array.isArray(legacy.inventory.outbound) && Array.isArray(legacy.debts) && Array.isArray(legacy.deliveries), 'Dữ liệu cũ không đúng cấu trúc.');
+    const result = C.empty();
+    result.meta = {
+      migratedAt: new Date().toISOString(),
+      source: 'legacy-v2'
+    };
+    const skuMap = new Map();
+    result.products = legacy.inventory.products.map(p => {
+      const sku = C.text(p.sku).toUpperCase();
+      skuMap.set(p.sku, sku);
+      return {
+        ...p,
+        sku,
+        name: C.text(p.name).replace(/[ ]*[(]nợ [0-9]+[)]/gi, ''),
+        size: inferredSize(p),
+        opening: C.integer(p.opening, 'Tồn đầu', 0),
+        minStock: p.minStock == null ? 5 : C.integer(p.minStock, 'Ngưỡng cảnh báo', 0),
+        archived: !!p.archived
+      };
+    });
+    const seedMap = {
+      'D-01': 'HS-THUN-BTX-S4',
+      'D-02': 'HS-QUAN-BTX-S4',
+      'D-03': 'HS-THUN-BTX-S5',
+      'D-04': 'HS-QUAN-BTX-S5',
+      'D-05': 'HS-THUN-BTX-S5',
+      'D-06': 'HS-QUAN-BTX-S5',
+      'D-07': 'HS-CARO-BTX-S2',
+      'D-08': 'HS-CARO-BTX-S3',
+      'D-09': 'HS-TD-VS-S3',
+      'D-10': 'HS-TD-VS-S4',
+      'D-11': 'HS-THUN-BTX-S5',
+      'D-12': 'HS-VAY-BTX-S5',
+      'D-13': 'HS-TD-VS-S4',
+      'D-14': 'HS-TD-VS-S3',
+      'D-15': 'HS-CARO-BTX-S2'
+    };
+    result.debts = legacy.debts.map(d => {
+      const b = C.branch(result, d.branch || 'Chưa xác định');
+      const normalized = C.fold(d.item).replace(/[^a-z0-9]/g, '');
+      const matches = result.products.filter(p => C.fold(p.category) === C.fold(d.group) && C.fold(inferredSize(p)) === C.fold(C.text(d.size).replace(/^size[ ]*/i, '')) && C.fold(p.name).replace(/[^a-z0-9]/g, '') === normalized);
+      const seed = K.seed.debts.find(s => s.id === d.id && s.item === d.item && s.size === d.size && s.person === d.person);
+      const candidate = d.sku ? skuMap.get(d.sku) || d.sku : seed ? seedMap[d.id] : matches.length === 1 ? matches[0].sku : null;
+      const p = result.products.find(p => p.sku === candidate && (!d.group || C.fold(p.category) === C.fold(d.group)) && (!d.size || C.fold(p.size) === C.fold(C.text(d.size).replace(/^size[ ]*/i, ''))));
+      return {
+        ...d,
+        id: C.text(d.id) || C.uid('NO'),
+        sku: p ? p.sku : null,
+        item: p ? p.name : C.text(d.item),
+        size: p ? p.size : C.text(d.size),
+        group: p ? p.category : C.text(d.group),
+        branchId: b.id,
+        qty: C.integer(d.qty, 'Số lượng nợ'),
+        legacyFulfilledQty: d.status === 'settled' ? C.integer(d.qty, 'Số lượng đã trả') : 0,
+        legacyStatus: d.status || 'pending'
+      };
+    });
+    ['inbound', 'outbound'].forEach(key => legacy.inventory[key].forEach(raw => {
+      const sku = skuMap.get(raw.sku) || raw.sku;
+      const p = result.products.find(p => p.sku === sku);
+      C.fail(p, 'Dữ liệu cũ có phiếu tham chiếu SKU không tồn tại: ' + sku);
+      const b = key === 'outbound' ? C.branch(result, raw.target || 'Chưa xác định') : null;
+      const id = C.text(raw.id) || C.uid(key === 'inbound' ? 'NK' : 'XK');
+      const documentId = C.uid('CT');
+      const m = {
+        ...raw,
+        id,
+        sku,
+        type: key === 'inbound' ? 'in' : 'out',
+        qty: C.integer(raw.qty, 'Số lượng phiếu'),
+        date: raw.date,
+        partner: C.text(raw.source || raw.target),
+        branchId: b ? b.id : '',
+        documentId,
+        debtId: '',
+        status: 'active',
+        createdAt: raw.createdAt || raw.date + 'T00:00:00.000Z'
+      };
+      const debtReference = (C.text(raw.note).match(/^Trả nợ (.+)$/) || [])[1];
+      const linked = result.debts.find(d => d.id === debtReference && d.sku === sku && d.legacyStatus === 'settled');
+      if (linked && linked.legacyFulfilledQty >= m.qty) {
+        m.debtId = linked.id;
+        m.branchId = linked.branchId;
+        linked.legacyFulfilledQty -= m.qty;
+      }
+      result.movements.push(m);
+      result.documents.push({
+        id: documentId,
+        number: id,
+        type: m.type,
+        date: m.date,
+        branchId: m.branchId,
+        receiver: linked ? linked.person : '',
+        deliverer: '',
+        partner: m.partner,
+        note: m.note || '',
+        status: 'active',
+        createdAt: m.createdAt,
+        lines: [{
+          movementId: id,
+          sku,
+          name: p.name,
+          size: p.size,
+          category: p.category,
+          unit: p.unit,
+          qty: m.qty
+        }]
+      });
+    }));
+    result.deliveries = legacy.deliveries.map(d => {
+      const b = C.branch(result, d.school || 'Chưa xác định');
+      if (!b.address) Object.assign(b, {
+        address: C.text(d.address),
+        receiver: C.text(d.receiver),
+        phone: C.text(d.phone)
+      });
+      return {
+        ...d,
+        id: C.text(d.id) || C.uid('GH'),
+        documentId: '',
+        branchId: b.id,
+        school: b.name,
+        system: C.text(d.system),
+        backupPhone: C.text(d.backupPhone),
+        uniform: C.text(d.uniform),
+        date: d.date || C.date(),
+        address: C.text(d.address),
+        receiver: C.text(d.receiver),
+        phone: C.text(d.phone),
+        note: C.text(d.note),
+        status: d.status || 'pending',
+        createdAt: d.createdAt || new Date().toISOString()
+      };
+    });
+    C.validate(result);
+    return result;
+  }
+  function load() {
+    blocked = false;
+    notices.length = 0;
+    let raw;
+    try {
+      raw = localStorage.getItem(KEY);
+      fingerprint = signature(raw);
+      if (raw !== null) {
+        db = C.validate(JSON.parse(raw));
+        return db;
+      }
+      const values = OLD.map(k => localStorage.getItem(k));
+      if (values.some(v => v !== null)) {
+        db = migrate({
+          inventory: values[0] === null ? {
+            products: [],
+            inbound: [],
+            outbound: []
+          } : JSON.parse(values[0]),
+          debts: values[1] === null ? [] : JSON.parse(values[1]),
+          deliveries: values[2] === null ? [] : JSON.parse(values[2])
+        });
+        notices.push('Đã đọc dữ liệu bản cũ. Dữ liệu gốc được giữ nguyên; bản mới sẽ lưu khi bạn thực hiện thao tác đầu tiên.');
+      } else {
+        db = migrate(C.copy(K.seed));
+        db.meta = {
+          demo: true,
+          createdAt: new Date().toISOString()
+        };
+        notices.push('Đang dùng dữ liệu mẫu ban đầu. Bạn có thể sao lưu hoặc xóa để bắt đầu với kho trống.');
+      }
+      return db;
+    } catch (error) {
+      db = C.empty();
+      blocked = true;
+      notices.push('Không thể đọc dữ liệu: ' + error.message + ' Dữ liệu hiện có chưa bị ghi đè. Vào Sao lưu để tải dữ liệu thô và khôi phục bản hợp lệ.');
+      return db;
+    }
+  }
+  function persist(candidate, options) {
+    const opts = options || {};
+    C.fail(!blocked || opts.recovery, 'Đang khóa ghi để bảo vệ dữ liệu lỗi. Hãy dùng chức năng phục hồi.');
+    C.validate(candidate);
+    const current = localStorage.getItem(KEY);
+    C.fail(signature(current) === fingerprint, 'Dữ liệu đã thay đổi ở tab khác. Hãy tải lại trang trước khi tiếp tục.');
+    const next = C.copy(candidate);
+    next.revision = (db ? db.revision : 0) + 1;
+    next.updatedAt = new Date().toISOString();
+    const serialized = JSON.stringify(next);
+    try {
+      localStorage.setItem(KEY, serialized);
+    } catch (error) {
+      throw new Error('Không lưu được dữ liệu. Có thể trình duyệt đã hết dung lượng hoặc đang chặn lưu trữ. Thao tác chưa được áp dụng.');
+    }
+    db = next;
+    fingerprint = serialized;
+    blocked = false;
+    return db;
+  }
+  function transact(action, fn, permission) {
+    if (K.admin) K.admin.require(permission || 'manage');
+    const next = C.copy(db);
+    const result = fn(next);
+    next.audit.push({
+      id: C.uid('LOG'),
+      action,
+      actor: K.admin ? K.admin.actor() : 'Cục bộ',
+      at: new Date().toISOString()
+    });
+    if (next.audit.length > 5000) next.audit = next.audit.slice(-5000);
+    persist(next);
+    return result;
+  }
+  function parseBackup(value) {
+    const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+    let data;
+    if (parsed && parsed.raw && parsed[KEY]) data = JSON.parse(parsed[KEY]);else if (parsed && parsed.format === 'KhoBAP-backup') {
+      C.fail(parsed.formatVersion === 1, 'Phiên bản tệp sao lưu chưa được hỗ trợ.');
+      data = parsed.database;
+    } else if (parsed && parsed.schemaVersion === 3) data = parsed;else if (parsed && parsed.inventory) data = migrate(parsed);else if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.inbound) && Array.isArray(parsed.outbound)) data = migrate({
+      inventory: parsed,
+      debts: [],
+      deliveries: []
+    });else if (parsed && Object.prototype.hasOwnProperty.call(parsed, OLD[0])) {
+      const read = (key, fallback) => parsed[key] == null ? fallback : typeof parsed[key] === 'string' ? JSON.parse(parsed[key]) : parsed[key];
+      data = migrate({
+        inventory: read(OLD[0], {
+          products: [],
+          inbound: [],
+          outbound: []
+        }),
+        debts: read(OLD[1], []),
+        deliveries: read(OLD[2], [])
+      });
+    } else throw new Error('Không nhận diện được tệp sao lưu KhoBAP.');
+    return C.validate(C.copy(data));
+  }
+  const backup = () => ({
+    format: 'KhoBAP-backup',
+    formatVersion: 1,
+    exportedAt: new Date().toISOString(),
+    database: C.copy(db)
+  });
+  function restore(data) {
+    if (K.admin) K.admin.require('admin');
+    const next = C.copy(C.validate(data));
+    if (db && db.admin && db.admin.users.length) next.admin = C.copy(db.admin);
+    next.audit.push({
+      id: C.uid('LOG'),
+      action: 'Phục hồi dữ liệu từ bản sao lưu',
+      actor: K.admin ? K.admin.actor() : 'Cục bộ',
+      at: new Date().toISOString()
+    });
+    persist(next, {
+      recovery: true
+    });
+    return db;
+  }
+  function rawBackup() {
+    const result = {
+      exportedAt: new Date().toISOString(),
+      raw: true
+    };
+    [KEY, ...OLD].forEach(k => {
+      try {
+        result[k] = localStorage.getItem(k);
+      } catch (e) {
+        result[k] = 'Không đọc được: ' + e.message;
+      }
+    });
+    return result;
+  }
+  K.store = {
+    KEY,
+    OLD,
+    load,
+    get: () => db,
+    isBlocked: () => blocked,
+    notices,
+    transact,
+    parseBackup,
+    backup,
+    restore,
+    rawBackup,
+    migrate,
+    hasConflict: () => signature(localStorage.getItem(KEY)) !== fingerprint
+  };
+})(globalThis.KhoBAP);
+
+</script>
+  <script data-module="js/ui.js">
+(function (K) {
+  'use strict';
+
+  const C = K.core;
+  const escape = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[c]);
+  const num = n => Number(n || 0).toLocaleString('vi-VN');
+  const fmt = value => C.validDate(value) ? value.slice(8, 10) + '/' + value.slice(5, 7) + '/' + value.slice(0, 4) : escape(value || '—');
+  const labels = {
+    ok: 'Đủ tồn',
+    low: 'Sắp hết',
+    out: 'Hết hàng',
+    pending: 'Chờ xử lý',
+    partial: 'Đã trả một phần',
+    settled: 'Đã trả đủ',
+    shipping: 'Đang giao',
+    delivered: 'Đã giao',
+    cancelled: 'Đã hủy',
+    unmapped: 'Chưa gắn SKU',
+    active: 'Còn hiệu lực'
+  };
+  const badge = (status, label) => '<span class="badge ' + escape(status) + '">' + escape(label || labels[status] || status) + '</span>';
+  const action = (name, label, id, style) => {
+    if (K.admin && !['close-modal', 'close-menu', 'confirm', 'dismiss-notice', 'logout', 'change-password'].includes(name) && !K.admin.can(K.admin.actionPermission(name))) return '';
+    return '<button type="button" class="button ' + (style || '') + '" data-action="' + escape(name) + '"' + (id ? ' data-id="' + escape(id) + '"' : '') + '>' + escape(label) + '</button>';
+  };
+  function toast(message, error) {
+    const el = document.createElement('div');
+    el.className = 'toast' + (error ? ' error' : '');
+    el.textContent = message;
+    document.getElementById('toasts').appendChild(el);
+    setTimeout(() => el.remove(), error ? 10000 : 5000);
+  }
+  function modal(title, html) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-content').innerHTML = html;
+    const el = document.getElementById('modal');
+    el.classList.remove('wide-modal');
+    if (!el.open) el.showModal();
+    const focus = el.querySelector('#modal-content input:not([type="hidden"]):not([readonly]),#modal-content select,#modal-content textarea,#modal-content button');
+    if (focus) focus.focus({
+      preventScroll: true
+    });
+  }
+  function close() {
+    document.getElementById('modal').close();
+    document.getElementById('modal-content').innerHTML = '';
+  }
+  const option = (value, label, selected) => '<option value="' + escape(value) + '"' + (String(value) === String(selected) ? ' selected' : '') + '>' + escape(label) + '</option>';
+  const match = (query, values) => !query || C.fold(values.join(' ')).includes(C.fold(query));
+  const state = {
+    tab: 'dashboard',
+    filters: {},
+    pages: {},
+    sizes: {},
+    pendingImport: null,
+    pendingConfirm: null
+  };
+  function filters(tab) {
+    if (!state.filters[tab]) state.filters[tab] = {
+      q: '',
+      status: '',
+      category: '',
+      branch: '',
+      start: '',
+      end: ''
+    };
+    return state.filters[tab];
+  }
+  function search(tab, placeholder) {
+    return '<input class="search" type="search" aria-label="' + escape(placeholder || 'Tìm kiếm') + '" placeholder="' + escape(placeholder || 'Tìm mã, tên hàng…') + '" data-filter="q" data-tab="' + tab + '" value="' + escape(filters(tab).q) + '">';
+  }
+  function selectFilter(tab, key, items, first) {
+    return '<select aria-label="' + escape(first) + '" data-filter="' + key + '" data-tab="' + tab + '">' + option('', first, filters(tab)[key]) + items.map(item => option(item.value == null ? item : item.value, item.label == null ? item : item.label, filters(tab)[key])).join('') + '</select>';
+  }
+  function dateFilters(tab) {
+    const f = filters(tab);
+    return '<label>Từ <input type="date" aria-label="Từ ngày" data-filter="start" data-tab="' + tab + '" value="' + escape(f.start) + '"></label><label>Đến <input type="date" aria-label="Đến ngày" data-filter="end" data-tab="' + tab + '" value="' + escape(f.end) + '"></label>';
+  }
+  function table(tab, rows, columns, config) {
+    const opts = config || {},
+      size = state.sizes[tab] || C.settings(K.store.get()).pageSize,
+      total = rows.length;
+    const pages = Math.max(1, Math.ceil(total / size));
+    let page = Math.min(state.pages[tab] || 1, pages);
+    state.pages[tab] = page;
+    const view = opts.all ? rows : rows.slice((page - 1) * size, page * size);
+    let html = '<div class="table-scroll"><table><thead><tr>' + columns.map(c => '<th' + (c.num ? ' class="num"' : '') + '>' + escape(c.label) + '</th>').join('') + '</tr></thead><tbody>';
+    html += view.length ? view.map(row => '<tr>' + columns.map(c => '<td' + (c.num ? ' class="num"' : '') + '>' + c.render(row) + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="' + columns.length + '"><div class="empty">' + escape(opts.empty || 'Không có dữ liệu phù hợp. Thử đổi bộ lọc hoặc thêm bản ghi mới.') + '</div></td></tr>';
+    html += '</tbody></table></div>';
+    if (!opts.all) html += '<div class="pagination"><span>' + num(total) + ' bản ghi · ' + (total ? num((page - 1) * size + 1) + '–' + num(Math.min(page * size, total)) : '0') + '</span><div class="actions"><label>Số dòng <select aria-label="Số dòng mỗi trang" data-page-size="' + tab + '">' + [10, 25, 50, 100].map(n => option(n, n, size)).join('') + '</select></label><button class="button small" data-page="' + (page - 1) + '" data-tab="' + tab + '" ' + (page === 1 ? 'disabled' : '') + '>← Trước</button><span>' + page + ' / ' + pages + '</span><button class="button small" data-page="' + (page + 1) + '" data-tab="' + tab + '" ' + (page === pages ? 'disabled' : '') + '>Sau →</button></div></div>';
+    return html;
+  }
+  const heading = (title, description, buttons) => '<div class="page-head"><div><div class="eyebrow">QUẢN LÝ VẬN HÀNH</div><h1>' + escape(title) + '</h1><p class="subtitle">' + escape(description) + '</p></div><div class="actions">' + (buttons || '') + '</div></div>';
+  const panel = (title, subtitle, body, extra) => '<section class="panel"><div class="panel-head"><div><h3>' + escape(title) + '</h3>' + (subtitle ? '<p>' + escape(subtitle) + '</p>' : '') + '</div>' + (extra || '') + '</div>' + body + '</section>';
+  function download(name, content, type) {
+    const url = URL.createObjectURL(new Blob([content], {
+      type: type || 'application/json;charset=utf-8'
+    }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  function csv(name, headers, rows) {
+    const cell = value => {
+      let s = String(value == null ? '' : value);
+      if (/^[\s]*[=+@-]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    };
+    download(name, String.fromCharCode(0xFEFF) + [headers, ...rows].map(row => row.map(cell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+  }
+  function confirm(title, message, callback) {
+    state.pendingConfirm = callback;
+    modal(title, '<div class="form-body"><p class="confirm-copy">' + escape(message) + '</p><div class="form-error" id="form-error" role="alert"></div></div><div class="form-footer">' + action('close-modal', 'Quay lại') + action('confirm', 'Xác nhận', '', 'primary') + '</div>');
+  }
+  const branchName = (db, id) => (db.branches.find(b => b.id === id) || {}).name || '—';
+  function notices() {
+    const items = K.store.notices;
+    document.getElementById('notices').innerHTML = items.map((n, i) => '<div class="notice ' + (K.store.isBlocked() ? 'error' : '') + '"><p>' + escape(n) + '</p><button class="icon-button" data-action="dismiss-notice" data-id="' + i + '" aria-label="Ẩn thông báo">×</button></div>').join('');
+  }
+  K.ui = {
+    escape,
+    num,
+    fmt,
+    badge,
+    action,
+    toast,
+    modal,
+    close,
+    option,
+    match,
+    state,
+    filters,
+    search,
+    selectFilter,
+    dateFilters,
+    table,
+    heading,
+    panel,
+    download,
+    csv,
+    confirm,
+    branchName,
+    notices
+  };
+})(globalThis.KhoBAP);
+
+</script>
+  <script data-module="js/admin.js">
+(function (K) {
+  'use strict';
+
+  const C = K.core,
+    S = K.store;
+  const roles = {
+    admin: 'Quản trị viên',
+    warehouse: 'Nhân viên kho',
+    delivery: 'Nhân viên giao hàng',
+    viewer: 'Chỉ xem'
+  };
+  let session = null,
+    loginBusy = false;
+  const attempts = new Map();
+  const users = db => ((db || S.get()).admin || {
+    users: []
+  }).users;
+  const configured = () => users().length > 0;
+  const current = () => session ? users().find(u => u.id === session.id && u.active && u.password.hash === session.hash) || null : null;
+  function can(permission) {
+    if (!configured()) return true;
+    const u = current();
+    if (!u) return false;
+    if (u.role === 'admin') return true;
+    if (permission === 'admin') return false;
+    if (permission === 'manage') return u.role === 'warehouse';
+    if (permission === 'delivery') return ['warehouse', 'delivery'].includes(u.role);
+    if (permission.startsWith('view:')) {
+      const tab = permission.slice(5);
+      if (['admin', 'backup', 'accounts'].includes(tab)) return false;
+      if (tab === 'login') return true;
+      return u.role !== 'delivery' || ['dashboard', 'deliveries', 'documents', 'branches'].includes(tab);
+    }
+    return permission === 'read';
+  }
+  function requirePermission(permission) {
+    C.fail(can(permission), configured() && !current() ? 'Vui lòng đăng nhập để tiếp tục.' : 'Tài khoản của bạn không có quyền thực hiện thao tác này.');
+  }
+  const actor = () => current() ? current().name + ' (' + current().username + ')' : configured() ? 'Chưa đăng nhập' : 'Cục bộ';
+  const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  const bytes = value => Uint8Array.from(value.match(/../g), h => parseInt(h, 16));
+  const passwordValue = value => {
+    C.fail(typeof value === 'string' && value.length >= 10 && value.length <= 128, 'Mật khẩu cần từ 10 đến 128 ký tự.');
+    return value;
+  };
+  async function derive(value, salt, iterations) {
+    C.fail(globalThis.crypto && crypto.subtle, 'Trình duyệt chưa hỗ trợ bảo vệ mật khẩu. Hãy mở bằng Edge hoặc Chrome.');
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(value), 'PBKDF2', false, ['deriveBits']);
+    return hex(new Uint8Array(await crypto.subtle.deriveBits({
+      name: 'PBKDF2',
+      salt: bytes(salt),
+      iterations,
+      hash: 'SHA-256'
+    }, key, 256)));
+  }
+  async function hashPassword(value) {
+    passwordValue(value);
+    const salt = hex(crypto.getRandomValues(new Uint8Array(16))),
+      iterations = 600000;
+    return {
+      algorithm: 'PBKDF2-SHA256',
+      iterations,
+      salt,
+      hash: await derive(value, salt, iterations)
+    };
+  }
+  function validate(db) {
+    if (db.admin == null) return;
+    C.fail(db.admin && typeof db.admin === 'object' && Array.isArray(db.admin.users) && db.admin.users.length <= 100, 'Danh sách tài khoản không hợp lệ.');
+    const ids = new Set(),
+      names = new Set();
+    db.admin.users.forEach(u => {
+      C.fail(u && typeof u.id === 'string' && u.id && !ids.has(u.id), 'Tài khoản thiếu hoặc trùng mã.');
+      ids.add(u.id);
+      C.fail(typeof u.username === 'string' && /^[a-z0-9][a-z0-9._-]{2,39}$/.test(u.username) && !names.has(u.username), 'Tên đăng nhập phải duy nhất, từ 3–40 ký tự a-z, số, dấu chấm, gạch ngang hoặc gạch dưới.');
+      names.add(u.username);
+      C.fail(typeof u.name === 'string' && C.text(u.name) && u.name.length <= 150 && Object.hasOwn(roles, u.role) && typeof u.active === 'boolean', 'Thông tin hoặc vai trò tài khoản không hợp lệ.');
+      const p = u.password;
+      C.fail(p && p.algorithm === 'PBKDF2-SHA256' && p.iterations === 600000 && /^[a-f0-9]{32}$/.test(p.salt) && /^[a-f0-9]{64}$/.test(p.hash), 'Thông tin bảo vệ mật khẩu không hợp lệ.');
+    });
+    C.fail(!db.admin.users.length || db.admin.users.some(u => u.active && u.role === 'admin'), 'Cần giữ ít nhất một quản trị viên đang hoạt động.');
+  }
+  const validateData = C.validate;
+  C.validate = db => {
+    validateData(db);
+    validate(db);
+    return db;
+  };
+  async function saveUser(raw) {
+    requirePermission('admin');
+    const snapshot = S.get().revision,
+      first = !configured(),
+      old = users().find(u => u.id === raw.id);
+    C.fail(!raw.id || old, 'Không tìm thấy tài khoản.');
+    C.fail(!first || raw.role === 'admin', 'Tài khoản đầu tiên phải là quản trị viên.');
+    const username = C.text(raw.username).toLowerCase(),
+      name = C.text(raw.name),
+      role = raw.role;
+    C.fail(/^[a-z0-9][a-z0-9._-]{2,39}$/.test(username), 'Tên đăng nhập cần 3–40 ký tự a-z, số, dấu chấm, gạch ngang hoặc gạch dưới.');
+    C.fail(name && name.length <= 150 && Object.hasOwn(roles, role), 'Điền họ tên và chọn vai trò hợp lệ.');
+    C.fail(!users().some(u => u.id !== raw.id && u.username === username), 'Tên đăng nhập đã tồn tại.');
+    const password = raw.password ? await hashPassword(raw.password) : old ? old.password : null;
+    C.fail(password, 'Vui lòng đặt mật khẩu.');
+    C.fail(S.get().revision === snapshot, 'Dữ liệu đã đổi trong khi lưu tài khoản. Vui lòng thử lại.');
+    const record = {
+      ...(old || {}),
+      id: old ? old.id : C.uid('USER'),
+      username,
+      name,
+      role,
+      active: old ? old.active : true,
+      password,
+      createdAt: old ? old.createdAt : new Date().toISOString()
+    };
+    S.transact((first ? 'Thiết lập quản trị viên đầu tiên: ' : 'Lưu tài khoản: ') + username, db => {
+      db.admin = db.admin || {
+        users: []
+      };
+      if (old) db.admin.users[db.admin.users.findIndex(u => u.id === old.id)] = record;else db.admin.users.push(record);
+    }, 'admin');
+    if (first || session && session.id === record.id) session = {
+      id: record.id,
+      hash: record.password.hash
+    };
+    return record;
+  }
+  function toggle(id) {
+    requirePermission('admin');
+    const u = users().find(u => u.id === id);
+    C.fail(u, 'Không tìm thấy tài khoản.');
+    C.fail(!current() || current().id !== id, 'Không thể khóa tài khoản đang đăng nhập.');
+    S.transact((u.active ? 'Khóa tài khoản: ' : 'Mở tài khoản: ') + u.username, db => {
+      const x = db.admin.users.find(x => x.id === id);
+      x.active = !x.active;
+    }, 'admin');
+  }
+  async function login(username, password) {
+    C.fail(!loginBusy, 'Đang xử lý đăng nhập.');
+    const key = C.text(username).toLowerCase(),
+      previous = attempts.get(key) || {
+        count: 0,
+        until: 0
+      };
+    C.fail(Date.now() >= previous.until, 'Đã nhập sai nhiều lần. Vui lòng chờ 30 giây rồi thử lại.');
+    C.fail(typeof password === 'string' && password.length <= 128, 'Thông tin đăng nhập không đúng.');
+    loginBusy = true;
+    try {
+      const user = users().find(u => u.username === key && u.active);
+      const params = user ? user.password : {
+        salt: '00000000000000000000000000000000',
+        iterations: 600000
+      };
+      const hash = await derive(password, params.salt, params.iterations);
+      if (!user || hash !== user.password.hash) {
+        const count = previous.count + 1;
+        attempts.set(key, {
+          count,
+          until: count >= 5 ? Date.now() + 30000 : 0
+        });
+        throw new Error('Tên đăng nhập hoặc mật khẩu không đúng.');
+      }
+      const fresh = users().find(u => u.id === user.id && u.active && u.password.hash === hash);
+      C.fail(fresh, 'Tài khoản đã thay đổi. Vui lòng đăng nhập lại.');
+      session = {
+        id: user.id,
+        hash
+      };
+      attempts.delete(key);
+      try {
+        S.transact('Đăng nhập: ' + user.username, () => {}, 'read');
+      } catch (e) {
+        session = null;
+        throw e;
+      }
+      return current();
+    } finally {
+      loginBusy = false;
+    }
+  }
+  function logout() {
+    if (current()) {
+      try {
+        S.transact('Đăng xuất: ' + current().username, () => {}, 'read');
+      } catch (e) {
+        console.warn('Không ghi được nhật ký đăng xuất.');
+      }
+    }
+    session = null;
+  }
+  async function changePassword(oldValue, newValue) {
+    const user = current();
+    C.fail(user, 'Vui lòng đăng nhập.');
+    passwordValue(newValue);
+    const check = await derive(oldValue, user.password.salt, user.password.iterations);
+    C.fail(check === user.password.hash, 'Mật khẩu hiện tại không đúng.');
+    const password = await hashPassword(newValue);
+    C.fail(current() && current().id === user.id && current().password.hash === user.password.hash, 'Phiên đăng nhập đã thay đổi. Vui lòng thử lại.');
+    S.transact('Đổi mật khẩu tài khoản: ' + user.username, db => {
+      const u = db.admin.users.find(u => u.id === user.id);
+      u.password = password;
+    }, 'read');
+    session = {
+      id: user.id,
+      hash: password.hash
+    };
+  }
+  function actionPermission(name) {
+    if (name === 'create-account') return 'admin';
+    if (['add-movement-line', 'remove-movement-line'].includes(name)) return 'manage';
+    if (['open-print-staff','open-print-student','edit-print-form','add-print-row','remove-print-row'].includes(name)) return 'manage';
+    if (['new-delivery', 'edit-delivery', 'delivery-status', 'delivery-from-document'].includes(name)) return 'delivery';
+    if (['backup', 'raw-backup', 'apply-import', 'reset-empty', 'restore-demo', 'new-user', 'edit-user', 'toggle-user', 'reset-settings', 'export-audit'].includes(name)) return 'admin';
+    if (['new-product', 'edit-product', 'archive-product', 'new-in', 'new-out', 'new-debt', 'edit-debt', 'pay-debt', 'delete-debt', 'cancel-movement', 'new-branch', 'edit-branch', 'edit-document', 'save-draft'].includes(name)) return 'manage';
+    return 'read';
+  }
+  function saveSettings(raw) {
+    requirePermission('admin');
+    S.transact('Cập nhật cấu hình hệ thống', db => {
+      const config = {
+        ...C.settings(db)
+      };
+      ['appName', 'organization', 'warehouse', 'address', 'phone', 'defaultDeliverer', 'defaultReceiver', 'uiFont', 'printFont'].forEach(k => config[k] = C.text(raw[k]));
+      ['fontSize', 'pageSize', 'defaultMinStock'].forEach(k => config[k] = Number(raw[k]));
+      db.settings = config;
+    }, 'admin');
+  }
+  K.admin = {
+    roles,
+    users,
+    configured,
+    current,
+    can,
+    require: requirePermission,
+    actor,
+    validate,
+    saveUser,
+    toggle,
+    login,
+    logout,
+    changePassword,
+    actionPermission,
+    saveSettings
+  };
+})(globalThis.KhoBAP);
+
+</script>
+  <script data-module="js/admin-ui.js">
+(function (K) {
+  'use strict';
+
+  const C = K.core,
+    U = K.ui,
+    S = K.store,
+    M = K.admin,
+    E = U.escape,
+    A = U.action;
+  const input = (name, value, attrs) => '<input name="' + name + '" value="' + E(value) + '" ' + (attrs || 'type="text"') + '>';
+  const field = (label, control, full) => '<label class="field' + (full ? ' full' : '') + '"><span>' + E(label) + '</span>' + control + '</label>';
+  const select = (name, items, value) => '<select name="' + name + '">' + items.map(item => U.option(item.value == null ? item : item.value, item.label == null ? item : item.label, value)).join('') + '</select>';
+  const roleHelp = {
+    admin: 'Quản lý tài khoản, cấu hình, sao lưu/phục hồi và toàn bộ nghiệp vụ.',
+    warehouse: 'Thêm/sửa hàng, nhập/xuất, nợ, cơ sở, giao hàng, chứng từ và báo cáo.',
+    delivery: 'Xem tổng quan, cơ sở, chứng từ; tạo/sửa và cập nhật giao hàng.',
+    viewer: 'Xem dữ liệu nghiệp vụ, báo cáo, xuất CSV và in; không sửa dữ liệu.'
+  };
+  function apply() {
+    const config = C.settings(S.get()),
+      root = document.documentElement;
+    root.style.setProperty('--ui-font', config.uiFont === 'Arial' ? 'Arial, Helvetica, sans-serif' : '"Times New Roman", Times, serif');
+    root.style.setProperty('--ui-size', config.fontSize + 'px');
+    root.style.setProperty('--text-scale', config.fontSize / 14);
+    root.style.setProperty('--print-font', config.printFont === 'Arial' ? 'Arial, Helvetica, sans-serif' : '"Times New Roman", Times, serif');
+    document.getElementById('brand-name').textContent = config.appName;
+    document.getElementById('brand-description').textContent = config.organization;
+    document.title = config.appName + ' — Quản lý kho & giao hàng';
+    document.querySelector('#shell > footer').textContent = config.appName + ' · Nhập đúng mã, xuất đúng hàng.';
+    const user = M.current(),
+      menu = document.getElementById('account-menu');
+    menu.innerHTML = user ? '<span class="account-label">' + E(user.name) + '<small>' + E(M.roles[user.role]) + '</small></span>' + (M.can('admin') ? '<a href="#accounts" class="button small">Tài khoản</a>' + A('create-account', 'Tạo tài khoản', '', 'small') : '') + A('change-password', 'Đổi mật khẩu', '', 'small') + A('logout', 'Đăng xuất', '', 'small') : '<a href="#login" class="button small">Đăng nhập</a>' + (!M.configured() ? A('create-account', 'Tạo tài khoản', '', 'small primary') : '');
+    document.querySelectorAll('[data-nav]').forEach(el => {
+      el.hidden = !M.can('view:' + el.dataset.nav);
+    });
+    document.getElementById('header-backup').hidden = !M.can('admin');
+    document.body.classList.toggle('auth-locked', M.configured() && !user);
+    document.body.classList.toggle('auth-screen', !user && (M.configured() || U.state.tab === 'login'));
+  }
+  function settingsForm() {
+    const x = C.settings(S.get());
+    const fields = field('Tên ứng dụng *', input('appName', x.appName, 'required maxlength="40"')) + field('Đơn vị / Công ty *', input('organization', x.organization, 'required maxlength="150"')) + field('Tên kho *', input('warehouse', x.warehouse, 'required maxlength="150"')) + field('Điện thoại đơn vị', input('phone', x.phone, 'type="tel" maxlength="50"')) + field('Địa chỉ', input('address', x.address, 'maxlength="300"'), true) + field('Người giao / Thủ kho mặc định', input('defaultDeliverer', x.defaultDeliverer, 'maxlength="150"')) + field('Người nhận mặc định', input('defaultReceiver', x.defaultReceiver, 'maxlength="150"')) + field('Font giao diện', select('uiFont', ['Arial', 'Times New Roman'], x.uiFont)) + field('Cỡ chữ giao diện', select('fontSize', [14, 15, 16, 18], x.fontSize)) + field('Font chứng từ A4', select('printFont', ['Times New Roman', 'Arial'], x.printFont)) + field('Số dòng mặc định', select('pageSize', [10, 25, 50, 100], x.pageSize)) + field('Ngưỡng cảnh báo cho sản phẩm mới', input('defaultMinStock', x.defaultMinStock, 'type="number" min="0" max="1000000" step="1" required'));
+    return '<form data-form="settings"><div class="panel-body"><div class="form-error" id="settings-error" role="alert"></div><div class="form-grid">' + fields + '</div><div class="font-sample"><strong>Chữ tiếng Việt chuẩn</strong><p>Quản lý kho · Nhập xuất tồn · Đồng phục học sinh · Nguyễn Ánh Hồng</p><span>Ă Â Ê Ô Ơ Ư Đ · ă â ê ô ơ ư đ · 0123456789</span></div><p class="text-block">Ngưỡng mới áp dụng khi thêm sản phẩm. Tồn kho và chứng từ đã lưu được giữ nguyên. Đổi số dòng sẽ đặt lại phân trang.</p></div><div class="form-footer">' + A('reset-settings', 'Đặt lại cấu hình mặc định') + '<button type="submit" class="button primary">Lưu cấu hình</button></div></form>';
+  }
+  function userForm(id) {
+    M.require('admin');
+    const u = M.users().find(u => u.id === id),
+      first = !M.configured();
+    const fields = '<input type="hidden" name="id" value="' + E(id || '') + '">' + field('Họ tên *', input('name', u ? u.name : '', 'required maxlength="150" autocomplete="name"')) + field('Tên đăng nhập *', input('username', u ? u.username : '', 'required minlength="3" maxlength="40" pattern="[a-z0-9][a-z0-9._-]{2,39}" autocomplete="username"')) + field('Vai trò', select('role', Object.entries(M.roles).filter(([role]) => !first || role === 'admin').map(([value, label]) => ({
+      value,
+      label
+    })), u ? u.role : first ? 'admin' : 'warehouse'), true) + field(u ? 'Mật khẩu mới (bỏ trống để giữ)' : 'Mật khẩu *', input('password', '', 'type="password" minlength="10" maxlength="128" autocomplete="new-password" ' + (!u ? 'required' : ''))) + field('Nhập lại mật khẩu', input('confirmPassword', '', 'type="password" minlength="10" maxlength="128" autocomplete="new-password" ' + (!u ? 'required' : '')));
+    U.modal(first ? 'Thiết lập quản trị viên đầu tiên' : u ? 'Sửa tài khoản' : 'Thêm tài khoản', '<form data-form="admin-user"><div class="form-body"><div class="form-error" id="form-error" role="alert"></div><div class="form-grid">' + fields + '</div><p class="text-block spaced">Mật khẩu tối thiểu 10 ký tự. Hãy giữ tài khoản quản trị để có thể cấu hình và phục hồi hệ thống.</p></div><div class="form-footer">' + A('close-modal', 'Hủy') + '<button type="submit" class="button primary">' + (first ? 'Tạo quản trị viên' : 'Lưu tài khoản') + '</button></div></form>');
+  }
+  function passwordForm() {
+    C.fail(M.current(), 'Vui lòng đăng nhập.');
+    U.modal('Đổi mật khẩu', '<form data-form="change-password"><div class="form-body"><div class="form-error" id="form-error" role="alert"></div><div class="form-grid">' + field('Mật khẩu hiện tại *', input('currentPassword', '', 'type="password" autocomplete="current-password" required'), true) + field('Mật khẩu mới *', input('password', '', 'type="password" autocomplete="new-password" minlength="10" maxlength="128" required')) + field('Nhập lại mật khẩu mới *', input('confirmPassword', '', 'type="password" autocomplete="new-password" minlength="10" maxlength="128" required')) + '</div></div><div class="form-footer">' + A('close-modal', 'Hủy') + '<button type="submit" class="button primary">Đổi mật khẩu</button></div></form>');
+  }
+  function loginView() {
+    if (!M.configured()) return '<section class="login-panel panel"><div class="panel-body"><div class="eyebrow">' + E(C.settings(S.get()).appName) + '</div><h1>Đăng nhập hệ thống</h1><p class="text-block">Chưa có tài khoản. Tạo tài khoản quản trị đầu tiên để bắt đầu đăng nhập và quản lý người dùng.</p>' + A('new-user', 'Tạo tài khoản quản trị', '', 'primary spaced') + '</div></section>';
+    const user = M.current();
+    if (user) return '<section class="login-panel panel"><div class="panel-body"><h1>Tài khoản đang đăng nhập</h1><p class="text-block"><strong>' + E(user.name) + '</strong><br>' + E(user.username) + ' · ' + E(M.roles[user.role]) + '</p><a href="#dashboard" class="button primary spaced">Vào hệ thống</a></div></section>';
+    return '<section class="login-panel panel"><div class="panel-body"><div class="eyebrow">' + E(C.settings(S.get()).appName) + '</div><h1>Đăng nhập hệ thống</h1><p class="text-block">Dùng tài khoản được quản trị viên tạo trên trình duyệt này.</p><form data-form="login"><div class="form-error" id="form-error" role="alert"></div><div class="form-grid">' + field('Tên đăng nhập', input('username', '', 'required autocomplete="username" maxlength="40"'), true) + field('Mật khẩu', input('password', '', 'type="password" required autocomplete="current-password" maxlength="128"'), true) + '</div><button type="submit" class="button primary spaced">Đăng nhập</button></form><p class="text-block spaced">Quên mật khẩu: nhờ một quản trị viên khác đặt lại. Nếu chỉ có một quản trị viên, cần bản sao lưu hoặc hỗ trợ khôi phục dữ liệu cục bộ.</p></div></section>';
+  }
+  function accountsPanel() {
+    return U.panel('Tài khoản & phân quyền', M.configured() ? M.users().length + ' tài khoản · ' + M.users().filter(u => u.active).length + ' đang hoạt động' : 'Chưa bật đăng nhập. Tạo quản trị viên đầu tiên để bật quản lý truy cập.', M.configured() ? U.table('admin-users', M.users(), [{
+      label: 'Họ tên / Đăng nhập',
+      render: u => K.views.titleCell(u.name, u.username)
+    }, {
+      label: 'Vai trò',
+      render: u => U.badge('shipping', M.roles[u.role])
+    }, {
+      label: 'Trạng thái',
+      render: u => U.badge(u.active ? 'ok' : 'cancelled', u.active ? 'Hoạt động' : 'Đã khóa')
+    }, {
+      label: 'Thao tác',
+      render: u => '<div class="row-actions">' + A('edit-user', 'Sửa / Đặt mật khẩu', u.id) + (!M.current() || M.current().id !== u.id ? A('toggle-user', u.active ? 'Khóa' : 'Mở khóa', u.id) : U.badge('ok', 'Đang đăng nhập')) + '</div>'
+    }]) : '<div class="panel-body"><p class="text-block">Tự đặt tên đăng nhập và mật khẩu; ứng dụng không tạo mật khẩu mặc định.</p>' + A('new-user', 'Thiết lập quản trị viên', '', 'primary') + '</div>', M.configured() ? A('new-user', '+ Thêm tài khoản', '', 'primary') : '');
+  }
+  function accountsView() {
+    M.require('admin');
+    return U.heading('Tài khoản', 'Tạo tài khoản, chọn vai trò, đặt lại mật khẩu và khóa hoặc mở khóa tài khoản.') + accountsPanel();
+  }
+  function view(db) {
+    M.require('admin');
+    const f = U.filters('admin-log');
+    const logs = db.audit.filter(r => U.match(f.q, [r.action, r.actor || 'Cục bộ']) && (!f.start || r.at.slice(0, 10) >= f.start) && (!f.end || r.at.slice(0, 10) <= f.end)).slice().reverse();
+    let html = U.heading('Quản trị hệ thống', 'Tài khoản, vai trò, cấu hình và lịch sử hoạt động.', A('backup', 'Sao lưu toàn bộ'));
+    html += '<div class="note">Tài khoản và quyền được áp dụng trong bản offline này. Dữ liệu vẫn lưu trên trình duyệt hiện tại; bảo vệ nhiều người dùng trên nhiều máy cần máy chủ.</div>';
+    html += accountsPanel();
+    html += U.panel('Các vai trò', 'Quyền áp dụng cho cả nút thao tác và khi lưu dữ liệu.', '<div class="panel-body role-grid">' + Object.entries(roleHelp).map(([role, description]) => '<div><strong>' + E(M.roles[role]) + '</strong><p>' + E(description) + '</p></div>').join('') + '</div>');
+    html += U.panel('Cấu hình đơn vị & giao diện', 'Áp dụng cho màn hình, mặc định biểu mẫu và thông tin trên bản in.', settingsForm());
+    html += U.panel('Nhật ký hoạt động', 'Lưu tối đa 5.000 thao tác; dữ liệu cũ chưa có người thao tác sẽ hiển thị “Cục bộ”.', '<div class="panel-body filters admin-log-filters">' + U.search('admin-log', 'Tìm thao tác hoặc tài khoản…') + U.dateFilters('admin-log') + '</div>' + U.table('admin-log', logs, [{
+      label: 'Thời điểm',
+      render: r => E(new Date(r.at).toLocaleString('vi-VN'))
+    }, {
+      label: 'Người thao tác',
+      render: r => E(r.actor || 'Cục bộ')
+    }, {
+      label: 'Nội dung',
+      render: r => E(r.action)
+    }]), A('export-audit', 'Xuất nhật ký CSV'));
+    return html;
+  }
+  function exportAudit() {
+    M.require('admin');
+    const f = U.filters('admin-log');
+    const rows = S.get().audit.filter(r => U.match(f.q, [r.action, r.actor || 'Cục bộ']) && (!f.start || r.at.slice(0, 10) >= f.start) && (!f.end || r.at.slice(0, 10) <= f.end)).slice().reverse();
+    U.csv('KhoBAP-nhat-ky-' + C.date() + '.csv', ['Thời điểm', 'Người thao tác', 'Nội dung'], rows.map(r => [r.at, r.actor || 'Cục bộ', r.action]));
+    U.toast('Đã xuất ' + rows.length + ' dòng nhật ký.');
+  }
+  K.adminUI = {
+    apply,
+    view,
+    userForm,
+    passwordForm,
+    loginView,
+    accountsView,
+    exportAudit
+  };
+})(globalThis.KhoBAP);
+
+</script>
+  <script data-module="js/views.js">
+(function (K) {
+  'use strict';
+
+  const C = K.core,
+    U = K.ui,
+    E = U.escape,
+    N = U.num,
+    F = U.fmt,
+    A = U.action;
+  const names = {
+    dashboard: 'Tổng quan',
+    inventory: 'Danh mục & tồn kho',
+    inbound: 'Nhập kho',
+    outbound: 'Xuất kho',
+    debts: 'Nợ đồng phục',
+    deliveries: 'Giao hàng',
+    documents: 'Chứng từ & in A4',
+    branches: 'Danh mục cơ sở',
+    reports: 'Báo cáo theo kỳ',
+    backup: 'Sao lưu & phục hồi',
+    admin: 'Quản trị',
+    accounts: 'Tài khoản',
+    login: 'Đăng nhập'
+  };
+  const categories = db => Array.from(new Set(db.products.map(p => p.category))).sort();
+  const branchOptions = db => db.branches.map(b => ({
+    value: b.id,
+    label: b.name
+  })).sort((a, b) => a.label.localeCompare(b.label, 'vi'));
+  const titleCell = (main, sub) => '<div class="cell-title">' + E(main) + '</div><div class="cell-sub">' + E(sub || '') + '</div>';
+  const dateRange = (row, f) => (!f.start || row.date >= f.start) && (!f.end || row.date <= f.end);
+  function data(tab, db) {
+    db = db || K.store.get();
+    const f = U.filters(tab),
+      productMap = new Map(db.products.map(p => [p.sku, p])),
+      docMap = new Map(db.documents.map(d => [d.id, d])),
+      branchMap = new Map(db.branches.map(b => [b.id, b]));
+    const branch = id => (branchMap.get(id) || {}).name || '';
+    if (tab === 'inventory') return C.summary(db).filter(p => U.match(f.q, [p.sku, p.name, p.size, p.category, p.unit]) && (!f.category || p.category === f.category) && (f.status === 'archived' ? p.archived : !p.archived && (!f.status || p.status === f.status)));
+    if (tab === 'inbound' || tab === 'outbound') return db.movements.filter(m => m.type === (tab === 'inbound' ? 'in' : 'out')).map(m => ({
+      ...m,
+      number: (docMap.get(m.documentId) || {}).number || m.id,
+      product: productMap.get(m.sku)
+    })).filter(m => U.match(f.q, [m.id, m.number, m.sku, m.product.name, m.partner, m.note, branch(m.branchId)]) && (!f.status || m.status === f.status) && (!f.branch || m.branchId === f.branch) && dateRange(m, f)).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+    if (tab === 'debts') {
+      const progress = C.debtProgressMap(db);
+      return db.debts.map(d => ({
+        ...d,
+        ...progress.get(d.id)
+      })).filter(d => U.match(f.q, [d.id, d.sku, d.item, d.size, d.person, d.note, branch(d.branchId)]) && (!f.category || d.group === f.category) && (!f.branch || d.branchId === f.branch) && (!f.status || (f.status === 'unmapped' ? !d.sku : d.status === f.status))).sort((a, b) => (a.status === 'settled') - (b.status === 'settled') || a.date.localeCompare(b.date));
+    }
+    if (tab === 'deliveries') return db.deliveries.filter(d => U.match(f.q, [d.id, d.school, d.address, d.receiver, d.phone, d.backupPhone, d.system, d.uniform, d.note, (docMap.get(d.documentId) || {}).number]) && (!f.status || d.status === f.status) && (!f.branch || d.branchId === f.branch) && dateRange(d, f)).sort((a, b) => b.date.localeCompare(a.date) || C.text(b.createdAt).localeCompare(C.text(a.createdAt)));
+    if (tab === 'documents') return db.documents.filter(d => U.match(f.q, [d.number, d.receiver, d.deliverer, d.partner, d.note, branch(d.branchId), ...d.lines.map(l => l.name + ' ' + l.sku)]) && (!f.status || d.status === f.status) && (!f.type || d.type === f.type) && (!f.branch || d.branchId === f.branch) && dateRange(d, f)).sort((a, b) => b.date.localeCompare(a.date) || C.text(b.createdAt).localeCompare(C.text(a.createdAt)));
+    if (tab === 'branches') return db.branches.filter(b => U.match(f.q, [b.name, b.address, b.receiver, b.phone, b.system])).sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+    if (tab === 'reports') {
+      if (!f.initialized) {
+        f.start = C.date().slice(0, 7) + '-01';
+        f.end = C.date();
+        f.initialized = true;
+      }
+      if (!C.validDate(f.start) || !C.validDate(f.end) || f.start > f.end) return [];
+      return C.report(db, f.start, f.end, f.category).filter(p => U.match(f.q, [p.sku, p.name, p.size, p.unit]));
+    }
+    return [];
+  }
+  function dashboard(db) {
+    const sum = C.summary(db),
+      live = sum.filter(p => !p.archived),
+      low = live.filter(p => p.current <= p.minStock).sort((a, b) => a.current - b.current);
+    const progress = C.debtProgressMap(db),
+      debts = db.debts.map(d => ({
+        ...d,
+        ...progress.get(d.id)
+      })).filter(d => d.remaining > 0);
+    const shipping = db.deliveries.filter(d => ['pending', 'shipping'].includes(d.status));
+    const stat = (label, value, note) => '<div class="stat"><div class="stat-label">' + E(label) + '</div><div class="stat-value">' + N(value) + '</div><div class="stat-note">' + E(note) + '</div></div>';
+    let html = U.heading('Mỗi chuyển động, đều rõ ràng.', 'Theo dõi tồn kho, xử lý nợ và giao đồng phục tại một nơi.', A('new-in', '↙ Nhập kho') + A('new-out', '↗ Xuất kho', '', 'primary'));
+    html += '<div class="stats">' + stat('Mã hàng đang sử dụng', live.length, db.branches.length + ' cơ sở trong danh mục') + stat('Mã hàng đủ tồn', live.filter(p => p.current > p.minStock).length, 'Theo ngưỡng cảnh báo từng sản phẩm') + stat('Khoản nợ chưa trả đủ', debts.length, debts.filter(d => !d.sku).length + ' khoản cần xác định SKU') + stat('Chuyến hàng chờ hoàn tất', shipping.length, db.deliveries.filter(d => d.status === 'delivered').length + ' chuyến đã giao') + '</div>';
+    const units = {};
+    sum.forEach(p => units[p.unit] = (units[p.unit] || 0) + p.current);
+    html += U.panel('Tồn kho theo đơn vị', 'Tách riêng đơn vị tính để tránh cộng lẫn áo, bộ và cái.', '<div class="panel-body">' + (Object.entries(units).map(([unit, n]) => '<span class="unit-chip"><strong>' + N(n) + '</strong> ' + E(unit) + '</span>').join('') || '<p class="subtitle">Kho chưa có sản phẩm.</p>') + '</div>');
+    html += '<div class="grid-two">' + U.panel('Cần bổ sung hàng', low.length + ' mã chạm ngưỡng cảnh báo', U.table('dash-stock', low.slice(0, 8), [{
+      label: 'Sản phẩm',
+      render: p => titleCell(p.name, p.sku)
+    }, {
+      label: 'Tồn',
+      num: true,
+      render: p => '<span class="stock ' + p.status + '">' + N(p.current) + '</span>'
+    }, {
+      label: 'Đơn vị',
+      render: p => E(p.unit)
+    }, {
+      label: 'Trạng thái',
+      render: p => U.badge(p.status)
+    }], {
+      all: true,
+      empty: 'Tất cả mặt hàng đang ở mức tồn an toàn.'
+    }), '<a href="#inventory" class="button text small">Xem kho →</a>');
+    html += U.panel('Nợ đồng phục chờ trả', debts.length + ' khoản chưa trả đủ', U.table('dash-debt', debts.slice(0, 8), [{
+      label: 'Người nhận',
+      render: d => titleCell(d.person, U.branchName(db, d.branchId))
+    }, {
+      label: 'Đồng phục',
+      render: d => titleCell(d.item, d.sku || 'Cần gắn SKU')
+    }, {
+      label: 'Còn nợ',
+      num: true,
+      render: d => N(d.remaining)
+    }, {
+      label: '',
+      render: d => A(d.sku ? 'pay-debt' : 'edit-debt', d.sku ? 'Trả nợ' : 'Gắn SKU', d.id, 'small')
+    }], {
+      all: true,
+      empty: 'Không có khoản nợ chờ trả.'
+    }), '<a href="#debts" class="button text small">Quản lý nợ →</a>') + '</div>';
+    return html;
+  }
+  function inventory(db) {
+    const tab = 'inventory',
+      rows = data(tab, db);
+    return U.heading(names[tab], 'SKU là mã duy nhất; mỗi size được quản lý như một mặt hàng.', A('export-csv', 'Xuất CSV', tab) + A('new-product', '+ Thêm mặt hàng', '', 'primary')) + '<div class="filters">' + U.search(tab, 'Tìm SKU, tên hàng, size…') + U.selectFilter(tab, 'category', categories(db), 'Tất cả nhóm hàng') + U.selectFilter(tab, 'status', [{
+      value: 'ok',
+      label: 'Đủ tồn'
+    }, {
+      value: 'low',
+      label: 'Sắp hết'
+    }, {
+      value: 'out',
+      label: 'Hết hàng'
+    }, {
+      value: 'archived',
+      label: 'Ngừng sử dụng'
+    }], 'Tất cả trạng thái') + '</div><section class="panel">' + U.table(tab, rows, [{
+      label: 'Mã / Sản phẩm',
+      render: p => titleCell(p.name, p.sku)
+    }, {
+      label: 'Nhóm / Size',
+      render: p => titleCell(p.category, p.size ? 'Size ' + p.size : 'Không phân size')
+    }, {
+      label: 'ĐVT',
+      render: p => E(p.unit)
+    }, {
+      label: 'Tồn đầu',
+      num: true,
+      render: p => N(p.opening)
+    }, {
+      label: 'Nhập',
+      num: true,
+      render: p => N(p.totalIn)
+    }, {
+      label: 'Xuất',
+      num: true,
+      render: p => N(p.totalOut)
+    }, {
+      label: 'Tồn hiện tại',
+      num: true,
+      render: p => '<span class="stock ' + p.status + '">' + N(p.current) + '</span>'
+    }, {
+      label: 'Trạng thái',
+      render: p => p.archived ? U.badge('cancelled', 'Ngừng sử dụng') : U.badge(p.status)
+    }, {
+      label: 'Thao tác',
+      render: p => '<div class="row-actions">' + A('edit-product', 'Sửa', p.sku) + A('archive-product', p.archived ? 'Mở lại' : 'Ngừng dùng', p.sku) + '</div>'
+    }]) + '</section>';
+  }
+  function movements(db, tab) {
+    const incoming = tab === 'inbound',
+      rows = data(tab, db);
+    return U.heading(names[tab], incoming ? 'Ghi nhận hàng vào kho và lưu lại chứng từ.' : 'Xuất theo SKU; tồn kho và khoản nợ được kiểm tra trước khi lưu.', A('export-csv', 'Xuất CSV', tab) + A(incoming ? 'new-in' : 'new-out', incoming ? '+ Tạo phiếu nhập' : '+ Tạo phiếu xuất', '', 'primary')) + '<div class="filters">' + U.search(tab, 'Tìm mã phiếu, SKU, đối tác…') + U.selectFilter(tab, 'status', [{
+      value: 'active',
+      label: 'Còn hiệu lực'
+    }, {
+      value: 'cancelled',
+      label: 'Đã hủy'
+    }], 'Tất cả trạng thái') + (!incoming ? U.selectFilter(tab, 'branch', branchOptions(db), 'Tất cả cơ sở') : '') + U.dateFilters(tab) + '</div><section class="panel">' + U.table(tab, rows, [{
+      label: 'Ngày / Mã phiếu',
+      render: m => titleCell(F(m.date), m.number)
+    }, {
+      label: 'Sản phẩm',
+      render: m => titleCell(m.product.name, m.sku)
+    }, {
+      label: 'SL / ĐVT',
+      num: true,
+      render: m => '<strong>' + N(m.qty) + '</strong><div class="cell-sub">' + E(m.product.unit) + '</div>'
+    }, {
+      label: incoming ? 'Nhà cung cấp' : 'Cơ sở nhận',
+      render: m => titleCell(m.partner, m.debtId ? 'Trả nợ ' + m.debtId : m.note)
+    }, {
+      label: 'Trạng thái',
+      render: m => U.badge(m.status, m.status === 'active' ? 'Đã ghi kho' : null)
+    }, {
+      label: 'Thao tác',
+      render: m => '<div class="row-actions">' + A('view-document', 'Xem / In', m.documentId) + (m.status === 'active' ? A('cancel-movement', (db.documents.find(d => d.id === m.documentId) || {lines: []}).lines.length > 1 ? 'Hủy món' : 'Hủy phiếu', m.id, 'danger') : '') + '</div>'
+    }]) + '</section>';
+  }
+  function debts(db) {
+    const tab = 'debts',
+      rows = data(tab, db),
+      unmapped = db.debts.filter(d => !d.sku && C.debtProgress(db, d).remaining > 0).length;
+    return U.heading(names[tab], 'Trả một phần hoặc toàn bộ; phiếu xuất được liên kết với đúng khoản nợ.', A('export-csv', 'Xuất CSV', tab) + A('new-debt', '+ Ghi nhận nợ', '', 'primary')) + (unmapped ? '<div class="note warning">Có ' + unmapped + ' khoản chưa xác định SKU. Chọn “Sửa / Gắn SKU” để đối chiếu trước khi trả nợ.</div>' : '') + '<div class="filters">' + U.search(tab, 'Tìm người nhận, SKU, tên hàng…') + U.selectFilter(tab, 'category', categories(db), 'Tất cả nhóm hàng') + U.selectFilter(tab, 'branch', branchOptions(db), 'Tất cả cơ sở') + U.selectFilter(tab, 'status', [{
+      value: 'pending',
+      label: 'Chưa trả'
+    }, {
+      value: 'partial',
+      label: 'Đã trả một phần'
+    }, {
+      value: 'settled',
+      label: 'Đã trả đủ'
+    }, {
+      value: 'unmapped',
+      label: 'Chưa gắn SKU'
+    }], 'Tất cả trạng thái') + '</div><section class="panel">' + U.table(tab, rows, [{
+      label: 'Người nhận / Cơ sở',
+      render: d => titleCell(d.person, U.branchName(db, d.branchId))
+    }, {
+      label: 'Sản phẩm / SKU',
+      render: d => titleCell(d.item, d.sku || 'Chưa gắn SKU')
+    }, {
+      label: 'Size',
+      render: d => E(d.size || '—')
+    }, {
+      label: 'Ngày ghi nợ',
+      render: d => F(d.date)
+    }, {
+      label: 'Nợ / Đã trả / Còn',
+      num: true,
+      render: d => '<strong>' + N(d.qty) + ' / ' + N(d.fulfilled) + ' / ' + N(d.remaining) + '</strong>' + (d.legacyFulfilledQty ? '<div class="cell-sub">' + N(d.legacyFulfilledQty) + ' đã trả theo dữ liệu cũ</div>' : '')
+    }, {
+      label: 'Trạng thái',
+      render: d => U.badge(d.sku ? d.status : 'unmapped')
+    }, {
+      label: 'Thao tác',
+      render: d => '<div class="row-actions">' + (d.remaining > 0 && d.sku ? A('pay-debt', 'Trả nợ', d.id) : '') + A('edit-debt', 'Sửa / Gắn SKU', d.id) + A('debt-history', 'Lịch sử', d.id) + '</div>'
+    }]) + '</section>';
+  }
+  function deliveries(db) {
+    const tab = 'deliveries',
+      rows = data(tab, db);
+    return U.heading(names[tab], 'Liên kết chuyến giao với phiếu xuất; theo dõi người nhận và thời điểm hoàn tất.', A('export-csv', 'Xuất CSV', tab) + A('new-delivery', '+ Tạo giao hàng', '', 'primary')) + '<div class="filters">' + U.search(tab, 'Tìm cơ sở, người nhận, điện thoại, phiếu xuất…') + U.selectFilter(tab, 'branch', branchOptions(db), 'Tất cả cơ sở') + U.selectFilter(tab, 'status', [{
+      value: 'pending',
+      label: 'Chờ giao'
+    }, {
+      value: 'shipping',
+      label: 'Đang giao'
+    }, {
+      value: 'delivered',
+      label: 'Đã giao'
+    }, {
+      value: 'cancelled',
+      label: 'Đã hủy'
+    }], 'Tất cả trạng thái') + U.dateFilters(tab) + '</div><section class="panel">' + U.table(tab, rows, [{
+      label: 'Cơ sở / Ngày giao',
+      render: d => titleCell(d.school, F(d.date))
+    }, {
+      label: 'Địa chỉ / Người nhận',
+      render: d => titleCell(d.address, d.receiver + ' · ' + d.phone) + (d.backupPhone ? '<div class="cell-sub">Dự phòng: ' + E(d.backupPhone) + '</div>' : '')
+    }, {
+      label: 'Hệ thống / Đồng phục',
+      render: d => titleCell(d.system || '—', d.uniform || d.note)
+    }, {
+      label: 'Phiếu xuất',
+      render: d => d.documentId ? A('view-document', (db.documents.find(x => x.id === d.documentId) || {}).number || 'Xem phiếu', d.documentId, 'text small') : U.badge('unmapped', 'Chưa liên kết')
+    }, {
+      label: 'Trạng thái',
+      render: d => U.badge(d.status, d.status === 'pending' ? 'Chờ giao' : null) + (d.deliveredAt ? '<div class="cell-sub">' + E(new Date(d.deliveredAt).toLocaleString('vi-VN')) + '</div>' : '')
+    }, {
+      label: 'Thao tác',
+      render: d => '<div class="row-actions">' + A('edit-delivery', 'Sửa', d.id) + (d.status !== 'cancelled' ? A('delivery-status', 'Trạng thái', d.id) : A('delivery-status', 'Mở lại', d.id)) + '</div>'
+    }]) + '</section>';
+  }
+  function documents(db) {
+    const tab = 'documents',
+      rows = data(tab, db);
+    return U.heading(names[tab], 'Hai mẫu phiếu xuất A4 theo mẫu cũ; phiếu đã lưu lấy đúng số liệu xuất kho.', A('open-print-staff', 'Phiếu xuất Nhân viên (A4)') + A('open-print-student', 'Phiếu xuất Học sinh (A4)') + A('new-out', '+ Tạo phiếu xuất', '', 'primary')) + '<div class="filters">' + U.search(tab, 'Tìm số phiếu, SKU, người nhận…') + U.selectFilter(tab, 'type', [{
+      value: 'in',
+      label: 'Phiếu nhập'
+    }, {
+      value: 'out',
+      label: 'Phiếu xuất'
+    }], 'Tất cả loại phiếu') + U.selectFilter(tab, 'branch', branchOptions(db), 'Tất cả cơ sở') + U.selectFilter(tab, 'status', [{
+      value: 'active',
+      label: 'Còn hiệu lực'
+    }, {
+      value: 'cancelled',
+      label: 'Đã hủy'
+    }], 'Tất cả trạng thái') + U.dateFilters(tab) + '</div><section class="panel">' + U.table(tab, rows, [{
+      label: 'Số phiếu / Ngày',
+      render: d => titleCell(d.number, F(d.date))
+    }, {
+      label: 'Loại',
+      render: d => U.badge(d.type === 'in' ? 'ok' : 'shipping', d.type === 'in' ? 'Nhập kho' : 'Xuất kho')
+    }, {
+      label: 'Đối tác / Người nhận',
+      render: d => titleCell(d.partner, d.receiver || 'Chưa điền người nhận')
+    }, {
+      label: 'Nội dung',
+      render: d => d.lines.map(l => E(l.sku) + ' × ' + N(l.qty)).join('<br>')
+    }, {
+      label: 'Trạng thái',
+      render: d => U.badge(d.status)
+    }, {
+      label: 'Thao tác',
+      render: d => '<div class="row-actions">' + A('view-document', 'Xem / In A4', d.id) + A('edit-document', 'Thông tin ký', d.id) + (d.type === 'out' && d.status === 'active' ? A('delivery-from-document', 'Giao hàng', d.id) : '') + '</div>'
+    }]) + '</section>';
+  }
+  function branches(db) {
+    const tab = 'branches';
+    return U.heading(names[tab], 'Một mã cơ sở dùng chung cho nợ, xuất kho và giao hàng. Xuất CSV gồm tất cả các trang theo tìm kiếm hiện tại.', A('export-csv', 'Xuất CSV', tab) + A('new-branch', '+ Thêm cơ sở', '', 'primary')) + '<div class="filters">' + U.search(tab, 'Tìm tên, địa chỉ, người liên hệ…') + '</div><section class="panel">' + U.table(tab, data(tab, db), [{
+      label: 'Cơ sở',
+      render: b => titleCell(b.name, b.system)
+    }, {
+      label: 'Địa chỉ',
+      render: b => E(b.address || '—')
+    }, {
+      label: 'Liên hệ',
+      render: b => titleCell(b.receiver || '—', b.phone)
+    }, {
+      label: 'Thao tác',
+      render: b => A('edit-branch', 'Sửa', b.id, 'small')
+    }]) + '</section>';
+  }
+  function reports(db) {
+    const tab = 'reports',
+      rows = data(tab, db),
+      f = U.filters(tab),
+      valid = C.validDate(f.start) && C.validDate(f.end) && f.start <= f.end;
+    let html = U.heading(names[tab], 'Tồn đầu kỳ + nhập trong kỳ − xuất trong kỳ = tồn cuối kỳ.', A('export-csv', 'Xuất báo cáo CSV', tab) + A('print-report', 'In A4', '', 'primary'));
+    html += '<div class="filters">' + U.search(tab, 'Tìm SKU hoặc tên sản phẩm…') + U.dateFilters(tab) + U.selectFilter(tab, 'category', categories(db), 'Tất cả nhóm hàng') + '</div>';
+    if (!valid) return html + '<div class="note error">Chọn đủ hai ngày hợp lệ; ngày bắt đầu phải trước hoặc bằng ngày kết thúc.</div>';
+    html += '<div class="note">Kỳ ' + F(f.start) + ' – ' + F(f.end) + '. Chỉ tính phiếu còn hiệu lực; tồn đầu kỳ gồm tồn ban đầu và các giao dịch trước ngày bắt đầu.</div>';
+    const units = {};
+    rows.forEach(r => {
+      if (!units[r.unit]) units[r.unit] = {
+        opening: 0,
+        in: 0,
+        out: 0,
+        closing: 0
+      };
+      const u = units[r.unit];
+      u.opening += r.periodOpening;
+      u.in += r.totalIn;
+      u.out += r.totalOut;
+      u.closing += r.closing;
+    });
+    html += U.panel('Tổng hợp theo đơn vị tính', 'Số liệu theo bộ lọc hiện tại, trên toàn bộ các trang.', U.table('report-units', Object.entries(units), [{
+      label: 'Đơn vị',
+      render: r => E(r[0])
+    }, {
+      label: 'Đầu kỳ',
+      num: true,
+      render: r => N(r[1].opening)
+    }, {
+      label: 'Nhập',
+      num: true,
+      render: r => N(r[1].in)
+    }, {
+      label: 'Xuất',
+      num: true,
+      render: r => N(r[1].out)
+    }, {
+      label: 'Cuối kỳ',
+      num: true,
+      render: r => '<strong>' + N(r[1].closing) + '</strong>'
+    }], {
+      all: true
+    }));
+    html += '<section class="panel">' + U.table(tab, rows, reportColumns()) + '</section>';
+    return html;
+  }
+  function reportColumns() {
+    return [{
+      label: 'Sản phẩm / SKU',
+      render: p => titleCell(p.name, p.sku)
+    }, {
+      label: 'Nhóm',
+      render: p => E(p.category)
+    }, {
+      label: 'ĐVT',
+      render: p => E(p.unit)
+    }, {
+      label: 'Tồn đầu kỳ',
+      num: true,
+      render: p => N(p.periodOpening)
+    }, {
+      label: 'Nhập trong kỳ',
+      num: true,
+      render: p => N(p.totalIn)
+    }, {
+      label: 'Xuất trong kỳ',
+      num: true,
+      render: p => N(p.totalOut)
+    }, {
+      label: 'Tồn cuối kỳ',
+      num: true,
+      render: p => '<strong>' + N(p.closing) + '</strong>'
+    }];
+  }
+  function backup(db) {
+    const stats = [['Sản phẩm', db.products.length], ['Giao dịch kho', db.movements.length], ['Khoản nợ', db.debts.length], ['Giao hàng', db.deliveries.length], ['Chứng từ', db.documents.length], ['Cơ sở', db.branches.length]];
+    let html = U.heading(names.backup, 'Sao lưu toàn bộ dữ liệu, liên kết và phiếu đang lưu nháp.', '');
+    if (K.admin.configured()) html += '<div class="note">Bản sao lưu gồm cấu hình và tài khoản. Khi phục hồi hoặc xóa kho trên trình duyệt đã thiết lập tài khoản, hệ thống giữ các tài khoản hiện tại để bảo toàn quyền truy cập.</div>';
+    html += '<div class="grid-two equal">' + U.panel('Sao lưu đầy đủ', 'Tệp JSON dùng để phục hồi trên máy hoặc trình duyệt khác.', '<div class="panel-body"><p class="text-block">Bản sao lưu bao gồm kho, cơ sở, nợ, giao hàng, chứng từ, nhật ký và bản nháp. CSV dành cho đối chiếu số liệu.</p><div class="backup-meta">' + stats.map(([label, n]) => '<div><strong>' + N(n) + '</strong>' + E(label) + '</div>').join('') + '</div><div class="actions">' + A('backup', '↓ Tải bản sao lưu JSON', '', 'primary') + A('raw-backup', 'Tải dữ liệu thô') + '</div><p class="text-block spaced">Phiên bản dữ liệu: 3 · Lần cập nhật: ' + E(db.updatedAt ? new Date(db.updatedAt).toLocaleString('vi-VN') : 'Chưa lưu') + '<br>Lần chỉnh sửa: ' + N(db.revision) + '</p></div>');
+    html += U.panel('Phục hồi từ tệp', 'Kiểm tra dữ liệu và xem trước số lượng trước khi thay thế.', '<div class="panel-body"><div class="note warning">Phục hồi sẽ thay thế dữ liệu hiện tại. Ứng dụng tải một bản sao lưu hiện tại trước khi áp dụng.</div><label class="file-drop">Chọn bản sao lưu JSON (tối đa 20 MB)<input id="restore-file" type="file" accept=".json,application/json"></label><div id="restore-preview"><p class="subtitle">Chấp nhận bản sao lưu v3 và dữ liệu JSON theo cấu trúc bản cũ.</p></div></div>') + '</div>';
+    html += U.panel('Bảo trì dữ liệu', 'Các thao tác này cần xác nhận.', '<div class="panel-body"><div class="actions">' + A('reset-empty', 'Bắt đầu với kho trống', '', 'danger') + A('restore-demo', 'Nạp lại dữ liệu mẫu') + '</div><p class="text-block spaced">Dữ liệu cũ được giữ ở các khóa lưu trữ cũ. Nếu chuyển file sang địa chỉ khác, trình duyệt có thể không dùng chung vùng lưu; xem hướng dẫn đi kèm để chuyển dữ liệu.</p></div>');
+    html += U.panel('Nhật ký gần đây', 'Lưu tối đa 5.000 thao tác trong bản sao lưu.', U.table('audit', db.audit.slice().reverse(), [{
+      label: 'Thời điểm',
+      render: r => E(new Date(r.at).toLocaleString('vi-VN'))
+    }, {
+      label: 'Thao tác',
+      render: r => E(r.action)
+    }]));
+    return html;
+  }
+  function render() {
+    const db = K.store.get(),
+      tab = U.state.tab;
+    K.adminUI.apply();
+    if (K.admin.configured() && !K.admin.current()) {
+      document.getElementById('header-title').textContent = 'Đăng nhập';
+      document.getElementById('main').innerHTML = K.adminUI.loginView();
+      U.notices();
+      return;
+    }
+    document.getElementById('header-title').textContent = names[tab] || names.dashboard;
+    document.querySelectorAll('[data-nav]').forEach(a => {
+      a.classList.toggle('active', a.dataset.nav === tab);
+      if (a.dataset.nav === tab) a.setAttribute('aria-current', 'page');else a.removeAttribute('aria-current');
+    });
+    document.getElementById('save-state').textContent = K.store.isBlocked() ? '● Đang khóa ghi' : '● Dữ liệu cục bộ · v' + db.revision;
+    document.getElementById('save-state').classList.toggle('error', K.store.isBlocked());
+    const handlers = {
+      dashboard,
+      inventory,
+      inbound: db => movements(db, 'inbound'),
+      outbound: db => movements(db, 'outbound'),
+      debts,
+      deliveries,
+      documents,
+      branches,
+      reports,
+      backup,
+      accounts: K.adminUI.accountsView,
+      login: K.adminUI.loginView,
+      admin: K.adminUI.view
+    };
+    document.getElementById('main').innerHTML = K.admin.can('view:' + tab) ? (handlers[tab] || dashboard)(db) : U.heading('Không có quyền truy cập', 'Tài khoản hiện tại không được mở mục này.', '<a href="#dashboard" class="button primary">Về tổng quan</a>');
+    U.notices();
+  }
+  K.views = {
+    names,
+    data,
+    render,
+    reportColumns,
+    titleCell,
+    categories
+  };
+})(globalThis.KhoBAP);
+
+</script>
+  <script data-module="js/forms.js">
+(function (K) {
+  'use strict';
+
+  const C = K.core,
+    U = K.ui,
+    E = U.escape,
+    A = U.action;
+  const hidden = (name, value) => '<input type="hidden" name="' + name + '" value="' + E(value) + '">';
+  const field = (label, control, full, hint) => '<label class="field' + (full ? ' full' : '') + '"><span>' + E(label) + '</span>' + control + (hint ? '<small>' + E(hint) + '</small>' : '') + '</label>';
+  const input = (name, value, attrs) => '<input name="' + name + '" value="' + E(value) + '" ' + (attrs || 'type="text"') + '>';
+  const textarea = (name, value) => '<textarea name="' + name + '" rows="3">' + E(value || '') + '</textarea>';
+  function productOptions(db, selected, blank) {
+    return (blank ? U.option('', '— Chọn đúng SKU / size —', selected) : '') + db.products.filter(p => !p.archived || p.sku === selected).map(p => U.option(p.sku, p.sku + ' · ' + p.name + ' · ' + (p.size ? 'Size ' + p.size : p.unit), selected)).join('');
+  }
+  const branchList = db => '<datalist id="branch-options">' + db.branches.map(b => '<option value="' + E(b.name) + '"></option>').join('') + '</datalist>';
+  function form(type, title, fields, extra, saveLabel) {
+    U.modal(title, '<form data-form="' + type + '"><div class="form-body"><div class="form-error" id="form-error" role="alert"></div><div class="form-grid">' + fields + '</div></div><div class="form-footer">' + (extra || '') + A('close-modal', 'Hủy') + '<button class="button primary" type="submit">' + E(saveLabel || 'Lưu thông tin') + '</button></div></form>');
+  }
+  function product(sku) {
+    const db = K.store.get(),
+      p = db.products.find(p => p.sku === sku) || {
+        sku: '',
+        name: '',
+        category: C.GROUPS[0],
+        unit: 'Cái',
+        size: '',
+        opening: 0,
+        minStock: C.settings(db).defaultMinStock
+      };
+    const fields = hidden('editSku', sku || '') + field('Mã SKU *', input('sku', p.sku, 'required maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,79}" ' + (sku ? 'readonly' : '')), false, 'Một mã cho một sản phẩm / size. Mã đã tạo không đổi.') + field('Nhóm hàng *', input('category', p.category, 'required list="category-options" maxlength="150"')) + field('Tên hàng hóa *', input('name', p.name, 'required maxlength="300"'), true) + field('Size', input('size', p.size || '', 'maxlength="40" placeholder="VD: 4, XL"')) + field('Đơn vị tính *', input('unit', p.unit, 'required maxlength="40"')) + field('Tồn ban đầu *', input('opening', p.opening, 'type="number" min="0" step="1" required'), false, 'Thay đổi sẽ được kiểm tra với toàn bộ lịch sử kho.') + field('Ngưỡng cảnh báo *', input('minStock', p.minStock, 'type="number" min="0" step="1" required')) + '<datalist id="category-options">' + K.views.categories(db).map(c => '<option value="' + E(c) + '"></option>').join('') + '</datalist>';
+    form('product', sku ? 'Sửa mặt hàng' : 'Thêm mặt hàng', fields);
+  }
+  function movement(type) {
+    const db = K.store.get(),
+      draft = db.drafts[type] || {},
+      incoming = type === 'in';
+    const lines = Array.isArray(draft.lines) && draft.lines.length ? draft.lines.slice(0, 200) : [{sku: draft.sku || '', qty: draft.qty || ''}];
+    const fields = hidden('type', type) + field('Ngày phiếu *', input('date', draft.date || C.date(), 'type="date" required')) + (incoming ? field('Nhà cung cấp *', input('partner', draft.partner || '', 'required maxlength="250"')) : field('Cơ sở nhận *', input('branch', draft.branch || '', 'required list="branch-options" maxlength="150"'))) + field(incoming ? 'Người giao' : 'Người nhận', input(incoming ? 'deliverer' : 'receiver', draft[incoming ? 'deliverer' : 'receiver'] || C.settings(db)[incoming ? 'defaultDeliverer' : 'defaultReceiver'], 'maxlength="150"')) + field(incoming ? 'Người nhận / Thủ kho' : 'Người giao / Thủ kho', input(incoming ? 'receiver' : 'deliverer', draft[incoming ? 'receiver' : 'deliverer'] || C.settings(db)[incoming ? 'defaultReceiver' : 'defaultDeliverer'], 'maxlength="150"')) + '<section class="field full movement-items"><div class="movement-items-heading"><strong>Hàng hóa trên phiếu</strong>' + A('add-movement-line', '+ Thêm món', '', 'small') + '</div><p class="muted">Mỗi món chọn đúng SKU / size và số lượng. Tất cả được lưu chung một số phiếu.</p><div id="movement-lines">' + lines.map((line, i) => movementLine(db, line || {}, i)).join('') + '</div></section>' + field('Ghi chú chung', textarea('note', draft.note), true) + branchList(db);
+    form('movement', incoming ? 'Tạo phiếu nhập kho' : 'Tạo phiếu xuất kho', fields, A('save-draft', 'Lưu nháp'), incoming ? 'Ghi nhận nhập kho' : 'Ghi nhận xuất kho');
+    document.querySelectorAll('[data-movement-line] select[name="sku"]').forEach(movementHint);
+  }
+  function movementLine(db, line, i) {
+    const id = C.uid('LINE');
+    return '<div class="movement-line" data-movement-line id="' + E(id) + '"><div class="movement-items-heading"><strong data-line-label>Món ' + (i + 1) + '</strong>' + A('remove-movement-line', 'Xóa món', id, 'small danger') + '</div><div class="form-grid">' + field('Sản phẩm / SKU *', '<select name="sku" required data-change="movement-sku">' + productOptions(db, line.sku, true) + '</select>') + field('Số lượng *', input('qty', line.qty == null ? '' : line.qty, 'type="number" min="1" step="1" required')) + '</div><div class="movement-stock muted" aria-live="polite">Chọn SKU để xem tồn hiện tại.</div></div>';
+  }
+  function movementData(form) {
+    const raw = Object.fromEntries(new FormData(form));
+    raw.lines = Array.from(form.querySelectorAll('[data-movement-line]'), row => ({sku: row.querySelector('[name="sku"]').value, qty: row.querySelector('[name="qty"]').value}));
+    return raw;
+  }
+  function addMovementLine() {
+    const list = document.getElementById('movement-lines');
+    C.fail(list && list.children.length < 200, 'Tối đa 200 món trên một phiếu.');
+    list.insertAdjacentHTML('beforeend', movementLine(K.store.get(), {}, list.children.length));
+    list.lastElementChild.querySelector('select').focus();
+  }
+  function removeMovementLine(id) {
+    const list = document.getElementById('movement-lines'), row = document.getElementById(id);
+    C.fail(list && row && row.parentElement === list, 'Không tìm thấy món trên phiếu.');
+    C.fail(list.children.length > 1, 'Giữ ít nhất một món trên phiếu.');
+    row.remove();
+    Array.from(list.children).forEach((item, i) => item.querySelector('[data-line-label]').textContent = 'Món ' + (i + 1));
+  }
+  function movementHint(select) {
+    const row = select.closest('[data-movement-line]');
+    if (!row) return;
+    const p = C.summary(K.store.get()).find(p => p.sku === select.value),
+      el = row.querySelector('.movement-stock');
+    el.textContent = p ? 'Tồn hiện tại: ' + U.num(p.current) + ' ' + p.unit + (p.size ? ' · Size ' + p.size : '') + ' · ' + p.name : 'Chọn SKU để xem tồn hiện tại.';
+  }
+  function debt(id) {
+    const db = K.store.get(),
+      d = db.debts.find(d => d.id === id) || {
+        date: C.date(),
+        person: '',
+        qty: 1,
+        note: ''
+      };
+    const fields = hidden('id', id || '') + field('Người nhận *', input('person', d.person, 'required maxlength="150"')) + field('Cơ sở *', input('branch', d.branchId ? U.branchName(db, d.branchId) : '', 'required list="branch-options" maxlength="150"')) + field('SKU / Size cần giao *', '<select name="sku" required>' + productOptions(db, d.sku, true) + '</select>', true, d.sku ? '' : 'Dữ liệu cũ chưa gắn mã: ' + (d.item || '') + ' · ' + (d.size || '')) + field('Ngày ghi nợ *', input('date', d.date, 'type="date" required')) + field('Tổng số lượng nợ *', input('qty', d.qty, 'type="number" min="1" step="1" required')) + field('Ghi chú', textarea('note', d.note), true) + branchList(db);
+    form('debt', id ? 'Sửa / Gắn SKU khoản nợ' : 'Ghi nhận nợ đồng phục', fields, id ? A('delete-debt', 'Xóa khoản nhập nhầm', id, 'danger') : '');
+  }
+  function payDebt(id) {
+    const db = K.store.get(),
+      d = db.debts.find(d => d.id === id);
+    C.fail(d && d.sku, 'Cần chọn đúng SKU cho khoản nợ trước.');
+    const progress = C.debtProgress(db, d),
+      p = C.summary(db).find(p => p.sku === d.sku);
+    C.fail(progress.remaining > 0, 'Khoản nợ đã được trả đủ.');
+    const fields = hidden('type', 'out') + hidden('sku', d.sku) + hidden('branchId', d.branchId) + hidden('debtId', id) + field('Người nhận', input('receiver', d.person, 'readonly')) + field('Cơ sở', input('branch', U.branchName(db, d.branchId), 'readonly')) + field('Sản phẩm / SKU', input('productLabel', d.sku + ' · ' + d.item + ' · Size ' + (d.size || '—'), 'readonly'), true) + field('Ngày trả *', input('date', C.date(), 'type="date" required')) + field('Số lượng trả lần này *', input('qty', Math.min(progress.remaining, Math.max(1, p.current)), 'type="number" min="1" step="1" max="' + progress.remaining + '" required')) + field('Người giao / Thủ kho', input('deliverer', C.settings(db).defaultDeliverer, 'maxlength="150"'), true) + field('Ghi chú', textarea('note', 'Trả nợ ' + d.id), true) + '<div class="field full"><div class="note">Còn nợ: ' + U.num(progress.remaining) + ' ' + E(p.unit) + ' · Tồn hiện tại: ' + U.num(p.current) + ' ' + E(p.unit) + '. Phiếu xuất và chứng từ sẽ được tạo cùng lúc.</div></div>';
+    form('payment', 'Trả nợ đúng SKU', fields, '', 'Tạo phiếu xuất trả nợ');
+  }
+  function delivery(id, documentId) {
+    const db = K.store.get(),
+      old = db.deliveries.find(d => d.id === id),
+      doc = db.documents.find(d => d.id === (old ? old.documentId : documentId));
+    const b = db.branches.find(b => b.id === (old ? old.branchId : doc ? doc.branchId : ''));
+    const d = old || {
+      date: C.date(),
+      documentId: documentId || '',
+      school: b ? b.name : '',
+      address: b ? b.address : '',
+      receiver: doc && doc.receiver ? doc.receiver : b ? b.receiver : '',
+      phone: b ? b.phone : '',
+      backupPhone: b ? b.backupPhone : '',
+      system: b ? b.system : '',
+      uniform: doc ? doc.lines.filter(l => db.movements.some(m => m.id === l.movementId && m.status === 'active')).map(l => l.name + (l.size ? ' (Size ' + l.size + ')' : '') + ' × ' + l.qty).join('; ') : '',
+      note: ''
+    };
+    const assigned = new Set(db.deliveries.filter(x => x.id !== id && x.status !== 'cancelled').map(x => x.documentId));
+    const options = U.option('', '— Chưa liên kết phiếu xuất —', d.documentId) + db.documents.filter(x => x.type === 'out' && x.status === 'active' && !assigned.has(x.id)).map(x => U.option(x.id, x.number + ' · ' + U.branchName(db, x.branchId) + ' · ' + U.fmt(x.date), d.documentId)).join('');
+    const fields = hidden('id', id || '') + field('Phiếu xuất liên kết', '<select name="documentId" data-change="delivery-document">' + options + '</select>', true, 'Có thể lưu địa chỉ chưa có phiếu xuất; khi gắn phiếu, cơ sở phải trùng khớp.') + field('Cơ sở / Trường *', input('branch', d.school, 'required list="branch-options" maxlength="150" data-change="delivery-branch"')) + field('Ngày giao dự kiến *', input('date', d.date, 'type="date" required')) + field('Hệ thống trường', input('system', d.system || '', 'maxlength="200"')) + field('Người nhận *', input('receiver', d.receiver, 'required maxlength="150"')) + field('Địa chỉ *', input('address', d.address, 'required maxlength="600"'), true) + field('Điện thoại', input('phone', d.phone, 'type="tel" maxlength="50"')) + field('Điện thoại dự phòng', input('backupPhone', d.backupPhone || '', 'type="tel" maxlength="50"')) + field('Đồng phục / Nội dung hàng', input('uniform', d.uniform || '', 'maxlength="1000"'), true) + field('Ghi chú', textarea('note', d.note), true) + branchList(db);
+    form('delivery', id ? 'Sửa thông tin giao hàng' : 'Tạo giao hàng', fields);
+  }
+  function branch(id) {
+    const db = K.store.get(),
+      b = db.branches.find(b => b.id === id) || {};
+    form('branch', id ? 'Sửa cơ sở' : 'Thêm cơ sở', hidden('id', id || '') + field('Tên cơ sở *', input('name', b.name || '', 'required maxlength="150"')) + field('Hệ thống trường', input('system', b.system || '', 'maxlength="200"')) + field('Địa chỉ', input('address', b.address || '', 'maxlength="600"'), true) + field('Người liên hệ', input('receiver', b.receiver || '', 'maxlength="150"')) + field('Điện thoại', input('phone', b.phone || '', 'type="tel" maxlength="50"')) + field('Điện thoại dự phòng', input('backupPhone', b.backupPhone || '', 'type="tel" maxlength="50"')));
+  }
+  function documentHTML(doc) {
+    if (doc.type === 'out') return K.printForms.render(K.printForms.fromDocument(doc));
+    const db = K.store.get(),
+      groupSet = new Set(doc.lines.map(l => l.category || (db.products.find(p => p.sku === l.sku) || {}).category));
+    const suffix = groupSet.size === 1 ? ' ' + Array.from(groupSet)[0].toUpperCase() : '';
+    const units = {};
+    const rows = doc.lines.map((l, i) => {
+      const m = db.movements.find(m => m.id === l.movementId),
+        cancelled = m && m.status === 'cancelled';
+      if (!cancelled) units[l.unit] = (units[l.unit] || 0) + l.qty;
+      return '<tr><td>' + String(i + 1) + '</td><td>' + E(l.name) + (cancelled ? ' (ĐÃ HỦY)' : '') + '</td><td>' + E(l.sku) + '</td><td>' + E(l.size || '—') + '</td><td>' + E(l.unit) + '</td><td class="right">' + U.num(l.qty) + '</td></tr>';
+    }).join('');
+    const shipments = db.deliveries.filter(d => d.documentId === doc.id && d.status !== 'cancelled');
+    return '<article class="print-preview">' + (doc.status === 'cancelled' ? '<div class="print-watermark">CHỨNG TỪ ĐÃ HỦY</div>' : '') + '<p><strong>' + E(C.settings(db).organization) + '</strong><br>' + E(C.settings(db).warehouse) + (C.settings(db).address ? '<br>' + E(C.settings(db).address) : '') + (C.settings(db).phone ? '<br>Điện thoại: ' + E(C.settings(db).phone) : '') + '</p><h1>PHIẾU ' + (doc.type === 'in' ? 'NHẬP KHO' : 'XUẤT KHO') + E(suffix) + '</h1><div class="print-meta">Số phiếu: <strong>' + E(doc.number) + '</strong><br>Ngày: ' + U.fmt(doc.date) + '<br>' + (doc.type === 'in' ? 'Nhà cung cấp' : 'Cơ sở nhận') + ': ' + E(doc.partner) + '<br>Người giao: ' + E(doc.deliverer || '........................................') + '<br>Người nhận: ' + E(doc.receiver || '........................................') + (shipments.length ? '<br>Giao hàng: ' + shipments.map(d => E(d.id) + ' — ' + E(d.address) + ' — ' + E(d.status === 'delivered' ? 'Đã giao' : d.status === 'shipping' ? 'Đang giao' : 'Chờ giao')).join('; ') : '') + '</div><table><thead><tr><th>STT</th><th>Tên hàng hóa</th><th>SKU</th><th>Size</th><th>ĐVT</th><th>SL</th></tr></thead><tbody>' + rows + '</tbody></table><div class="print-meta"><strong>Tổng theo đơn vị: ' + Object.entries(units).map(([u, n]) => U.num(n) + ' ' + E(u)).join('; ') + '</strong><br>Ghi chú: ' + E(doc.note || '') + '</div><div class="print-signs"><div><strong>Người giao</strong><small>(Ký, ghi rõ họ tên)</small><p style="margin-top:70px">' + E(doc.deliverer || '') + '</p></div><div><strong>Người nhận</strong><small>(Ký, ghi rõ họ tên)</small><p style="margin-top:70px">' + E(doc.receiver || '') + '</p></div><div><strong>Thủ kho</strong><small>(Ký, ghi rõ họ tên)</small></div></div><p class="tiny muted">Số liệu được lấy từ chứng từ đã lưu trong KhoBAP.</p></article>';
+  }
+  function documentView(id) {
+    const d = K.store.get().documents.find(d => d.id === id);
+    C.fail(d, 'Không tìm thấy chứng từ.');
+    U.modal('Chứng từ / ' + d.number, '<div class="form-footer">' + A('edit-document', 'Thông tin ký', id) + (d.type === 'out' ? A('edit-print-form', 'Chỉnh mẫu in', id) : '') + A('print-document', 'In A4', id, 'primary') + (d.type === 'out' && d.status === 'active' ? A('delivery-from-document', 'Tạo / Xem giao hàng', id) : '') + '</div><div class="legacy-preview-scroll">' + documentHTML(d) + '</div>');
+    if (d.type === 'out') document.getElementById('modal').classList.add('wide-modal');
+  }
+  function editDocument(id) {
+    const d = K.store.get().documents.find(d => d.id === id);
+    C.fail(d, 'Không tìm thấy chứng từ.');
+    form('document', 'Thông tin trên phiếu in', hidden('id', id) + field('Người giao', input('deliverer', d.deliverer, 'maxlength="150"')) + field('Người nhận', input('receiver', d.receiver, 'maxlength="150"')) + field('Ghi chú', textarea('note', d.note), true));
+  }
+  function status(id) {
+    const d = K.store.get().deliveries.find(d => d.id === id);
+    C.fail(d, 'Không tìm thấy giao hàng.');
+    form('delivery-status', 'Cập nhật trạng thái giao hàng', hidden('id', id) + field('Trạng thái', '<select name="status">' + [['pending', 'Chờ giao'], ['shipping', 'Đang giao'], ['delivered', 'Đã giao'], ['cancelled', 'Đã hủy']].map(([v, l]) => U.option(v, l, d.status)).join('') + '</select>', true) + field('Ghi chú cập nhật', textarea('statusNote', ''), true));
+  }
+  function cancelMovement(id) {
+    const m = K.store.get().movements.find(m => m.id === id);
+    C.fail(m, 'Không tìm thấy phiếu.');
+    const doc = K.store.get().documents.find(d => d.id === m.documentId), multi = doc && doc.lines.length > 1;
+    form('cancel-movement', (multi ? 'Hủy món ' + m.sku + ' trên phiếu ' + doc.number : 'Hủy phiếu ' + m.id), hidden('id', id) + '<div class="field full"><div class="note warning">' + (multi ? 'Chỉ hủy món ' + E(m.sku) + ', số lượng ' + U.num(m.qty) + '. Các món khác trên phiếu được giữ lại. ' : '') + 'Tồn kho sẽ được tính lại. Phiếu có giao hàng còn hiệu lực hoặc việc hủy làm tồn âm sẽ bị chặn. Lịch sử phiếu được giữ lại.</div></div>' + field('Lý do hủy *', '<textarea name="reason" required maxlength="1000"></textarea>', true), '', multi ? 'Xác nhận hủy món' : 'Xác nhận hủy phiếu');
+  }
+  function debtHistory(id) {
+    const db = K.store.get(),
+      d = db.debts.find(d => d.id === id);
+    C.fail(d, 'Không tìm thấy khoản nợ.');
+    const rows = db.movements.filter(m => m.debtId === id);
+    U.modal('Lịch sử trả nợ / ' + d.person, '<div class="form-body">' + (d.legacyFulfilledQty ? '<div class="note warning">Có ' + U.num(d.legacyFulfilledQty) + ' sản phẩm đã trả theo dữ liệu cũ, không có phiếu xuất đối chiếu. Số này được giữ riêng để bảo toàn lịch sử.</div>' : '') + U.table('debt-history', rows, [{
+      label: 'Ngày',
+      render: m => U.fmt(m.date)
+    }, {
+      label: 'SKU',
+      render: m => E(m.sku)
+    }, {
+      label: 'SL',
+      num: true,
+      render: m => U.num(m.qty)
+    }, {
+      label: 'Trạng thái',
+      render: m => U.badge(m.status)
+    }, {
+      label: 'Phiếu',
+      render: m => A('view-document', 'Xem / In', m.documentId, 'small')
+    }], {
+      all: true
+    }) + '</div>');
+  }
+  K.forms = {
+    product,
+    movement,
+    movementData,
+    addMovementLine,
+    removeMovementLine,
+    movementHint,
+    debt,
+    payDebt,
+    delivery,
+    branch,
+    documentHTML,
+    documentView,
+    editDocument,
+    status,
+    cancelMovement,
+    debtHistory
+  };
+})(globalThis.KhoBAP);
+
+</script>
+  <script data-module="js/print-forms.js">
+(function(K){
+  'use strict';
+  const C=K.core,U=K.ui,S=K.store,E=U.escape,N=U.num,A=U.action;
+  const POLICY='Lưu ý: Trường hợp nhân viên chưa làm việc đủ 01 năm kể từ ngày nhận đồng phục, chi phí đồng phục (90.000 đồng/áo) sẽ được khấu trừ theo quy định của công ty.';
+  let editing=null;
+  const title=kind=>kind==='staff'?'Phiếu xuất Nhân viên (A4)':'Phiếu xuất Học sinh (A4)';
+  function company(kind,db){const value=C.settings(db).organization;return value===C.DEFAULT_SETTINGS.organization?(kind==='staff'?'Công Ty Cổ Phần Vision Education':'CTY CP VISION EDUCATION'):value;}
+  function classify(line){const name=C.fold(line.name);return /^NV-TR-/.test(line.sku)||name.includes('trang')?'white':/^NV-X-/.test(line.sku)||name.includes('xanh')?'blue':'';}
+  function fromDocument(doc,kind){
+    const db=S.get(),meta=doc.printForm||{};
+    kind=kind||meta.template||(doc.lines.every(l=>(l.category||(db.products.find(p=>p.sku===l.sku)||{}).category)==='Đồng phục Nhân viên')?'staff':'student');
+    const config=C.settings(db),moves=new Map(db.movements.map(m=>[m.id,m]));
+    return {kind,documentId:doc.id,company:meta.company||company(kind,db),branch:U.branchName(db,doc.branchId),date:doc.date,deliverer:doc.deliverer||'',receiver:doc.receiver||'',keeper:meta.keeper==null?(doc.deliverer||config.defaultDeliverer):meta.keeper,cancelled:doc.status==='cancelled',
+      rows:doc.lines.map((l,i)=>{const color=(meta.colors||{})[l.movementId]||classify(l);return{id:l.movementId,sku:l.sku,name:l.name,code:l.sku,unit:l.unit,size:l.size,qty:l.qty,person:doc.receiver||'',role:(meta.roles||{})[l.movementId]||'',note:(meta.notes||{})[l.movementId]||(i===0?doc.note||'':''),color,blue:color==='blue'?l.qty:0,white:color==='white'?l.qty:0,cancelled:(moves.get(l.movementId)||{}).status==='cancelled'};})};
+  }
+  const blankRow=()=>({id:C.uid('ROW'),person:'',role:'',blue:'',white:'',size:'',note:'',name:'',code:'',unit:'',qty:''});
+  function blank(kind){const db=S.get(),saved=db.drafts['print-'+kind];if(saved&&saved.kind===kind&&Array.isArray(saved.rows)&&saved.rows.length<=200)return C.copy({...saved,documentId:'',cancelled:false});const cfg=C.settings(db);return{kind,documentId:'',company:company(kind,db),branch:'',date:C.date(),deliverer:cfg.defaultDeliverer,receiver:cfg.defaultReceiver,keeper:cfg.defaultDeliverer,rows:[blankRow(),blankRow()]};}
+  const cell=value=>E(value==null?'':value);
+  function extraHeader(){const x=C.settings(S.get());const parts=[x.warehouse!==C.DEFAULT_SETTINGS.warehouse?x.warehouse:'',x.address,x.phone?'Điện thoại: '+x.phone:''].filter(Boolean);return parts.length?'<div class="legacy-company-extra">'+parts.map(E).join(' · ')+'</div>':'';}
+  function render(data){
+    const rows=data.rows,warning=data.cancelled?'<div class="print-watermark">CHỨNG TỪ ĐÃ HỦY</div>':'';
+    if(data.kind==='staff'){
+      const total=key=>rows.filter(r=>!r.cancelled).reduce((s,r)=>s+(Number(r[key])||0),0);
+      const body=rows.map((r,i)=>'<tr'+(r.cancelled?' class="legacy-cancelled"':'')+'><td>'+String(i+1)+'</td><td class="legacy-left">'+cell(r.person)+'</td><td>'+cell(r.role)+'</td><td>'+cell(r.blue||'')+'</td><td>'+cell(r.white||'')+'</td><td>'+cell(r.size)+'</td><td></td><td class="legacy-left">'+cell((r.cancelled?'ĐÃ HỦY · ':'')+(r.note||''))+(!r.color&&data.documentId?'<br>Chưa phân loại: '+cell(r.name)+' (SL '+N(r.qty)+')':'')+'</td></tr>').join('');
+      return '<article class="print-preview legacy-sheet legacy-staff" data-print-template="staff">'+warning+'<div class="legacy-company">'+cell(data.company)+'</div>'+extraHeader()+'<div class="legacy-staff-title"><h1>PHIẾU XUẤT KHO ĐỒNG PHỤC NHÂN VIÊN</h1></div><div class="legacy-staff-branch">CƠ SỞ : '+cell(data.branch)+'</div><div class="legacy-staff-date">Ngày xuất: '+U.fmt(data.date)+'</div><table class="legacy-table legacy-staff-table"><colgroup><col style="width:6%"><col style="width:22%"><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:8%"><col style="width:11%"><col style="width:16%"></colgroup><thead><tr><th rowspan="2">STT</th><th rowspan="2">Họ tên người nhận</th><th rowspan="2">Chức vụ</th><th>Áo thun xanh</th><th>Áo thun trắng</th><th rowspan="2">Size</th><th rowspan="2">Ký nhận</th><th rowspan="2">Ghi chú</th></tr><tr><th>SL</th><th>SL</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td colspan="3" class="legacy-total">Tổng</td><td class="legacy-total">'+N(total('blue'))+'</td><td class="legacy-total">'+N(total('white'))+'</td><td colspan="3"></td></tr></tfoot></table><div class="legacy-signatures legacy-signatures-staff"><div><strong>Ban Giám hiệu</strong><em>( Ký, ghi rõ họ tên )</em></div><div><strong>Thủ kho</strong><em>( Ký, ghi rõ họ tên )</em><span class="legacy-signed-name">'+cell(data.keeper)+'</span></div><div><strong>Phòng nhân sự xác nhận</strong><em>( Ký, ghi rõ họ tên )</em></div><div><strong>Phòng kế toán xác nhận</strong><em>( Ký , ghi rõ họ tên )</em></div></div><div class="legacy-policy-wrap"><div class="legacy-policy">'+POLICY+'</div></div></article>';
+    }
+    const [year,month,day]=C.validDate(data.date)?data.date.split('-'):['......','...','...'];
+    const body=rows.map((r,i)=>'<tr'+(r.cancelled?' class="legacy-cancelled"':'')+'><td>'+String(i+1)+'</td><td class="legacy-left">'+cell(r.name)+'</td><td>'+cell(r.code)+'</td><td>'+cell(r.unit)+'</td><td>'+cell(r.qty)+'</td><td class="legacy-left">'+cell((r.cancelled?'ĐÃ HỦY · ':'')+(r.note||''))+'</td></tr>').join('');
+    const total=rows.filter(r=>!r.cancelled).reduce((s,r)=>s+(Number(r.qty)||0),0);
+    return '<article class="print-preview legacy-sheet legacy-student" data-print-template="student">'+warning+'<div class="legacy-student-top"><span>Đơn vị / <i>Company name</i> : <strong>'+cell(data.company)+'</strong></span><strong>'+cell(data.branch)+'</strong></div>'+extraHeader()+'<h1>PHIẾU XUẤT KHO / <i>STOCK TRANSFER</i></h1><div class="legacy-student-date">Ngày ...'+cell(day)+'... tháng ...'+cell(month)+'... năm '+cell(year)+'......</div><div class="legacy-people"><div><span>Họ tên người chuyển hàng/ Deliverer ( Bộ Phận ) :</span><span class="legacy-dots">'+cell(data.deliverer)+'</span></div><div><span>Họ tên người nhận hàng / Receiver ( Bộ Phận ):</span><span class="legacy-dots">'+cell(data.receiver)+'</span></div></div><table class="legacy-table legacy-student-table"><colgroup><col style="width:6%"><col style="width:39%"><col style="width:18%"><col style="width:8%"><col style="width:13%"><col style="width:16%"></colgroup><thead><tr><th>STT<br><i>No.</i></th><th>Tên hàng ( theo Phần mềm )</th><th><i>Code hàng<br>(theo Phần mềm)</i></th><th>ĐVT</th><th>Số lượng xuất</th><th>Ghi chú</th></tr><tr><td>A</td><td>B</td><td>C</td><td>D</td><td>2</td><td>3</td></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td colspan="2"><strong>Tổng cộng / </strong><i>Total amount</i></td><td>X</td><td>X</td><td><strong>'+N(total)+'</strong></td><td>X</td></tr></tfoot></table><div class="legacy-signatures legacy-signatures-student"><div><strong>Người lập phiếu</strong><span>(Ký, họ tên)</span><span class="legacy-signed-name">'+cell(data.deliverer)+'</span></div><div><strong>Người nhận hàng</strong><span>(Ký, họ tên)</span></div></div></article>';
+  }
+  function assertPrintable(data){if(data.kind==='staff'&&data.documentId)C.fail(data.rows.every(r=>r.cancelled||['blue','white'].includes(r.color)),'Có hàng chưa phân loại áo xanh/áo trắng. Mở Chỉnh mẫu in để chọn đúng loại áo, hoặc dùng mẫu học sinh để hiển thị đầy đủ tên hàng.');}
+  function validateDraft(data){
+    C.fail(['staff','student'].includes(data.kind)&&C.validDate(data.date)&&Array.isArray(data.rows)&&data.rows.length>0&&data.rows.length<=200,'Mẫu phiếu in không hợp lệ.');
+    ['company','branch','deliverer','receiver','keeper'].forEach(key=>C.fail(typeof data[key]==='string'&&data[key].length<=300,'Thông tin phiếu in quá dài hoặc không hợp lệ.'));
+    data.rows.forEach(r=>{C.fail(r&&typeof r==='object','Dòng phiếu in không hợp lệ.');['person','role','size','note','name','code','unit'].forEach(key=>C.fail(typeof r[key]==='string'&&r[key].length<=500,'Nội dung dòng in không hợp lệ.'));(data.kind==='staff'?['blue','white']:['qty']).forEach(key=>{if(r[key]!=='')C.integer(r[key],'Số lượng in',0);});});return data;
+  }
+  function input(name,value,attrs){return '<input name="'+name+'" value="'+E(value||'')+'" '+(attrs||'type="text" maxlength="300"')+'>';}
+  const field=(label,html)=>'<label class="field"><span>'+E(label)+'</span>'+html+'</label>';
+  function collect(form){
+    const raw=Object.fromEntries(new FormData(form)),next=C.copy(editing);
+    ['company','branch','date','deliverer','receiver','keeper'].forEach(key=>{if(raw[key]!=null)next[key]=raw[key];});
+    next.rows.forEach((row,i)=>{const keys=next.documentId?['role','note','color']:['person','role','blue','white','size','note','name','code','unit','qty'];keys.forEach(key=>{const name='r'+i+'-'+key;if(raw[name]!=null)row[key]=raw[name];});if(next.documentId){row.person=next.receiver;row.blue=row.color==='blue'?row.qty:0;row.white=row.color==='white'?row.qty:0;}});
+    return next;
+  }
+  function showEditor(){
+    const d=editing,linked=!!d.documentId,staff=d.kind==='staff',readonly=linked?' readonly':'';
+    let fields=field('Đơn vị / Công ty',input('company',d.company))+field('Cơ sở',input('branch',d.branch,'maxlength="300"'+readonly))+field('Ngày xuất',input('date',d.date,'type="date" required'+readonly));
+    if(linked) fields=field('Mẫu phiếu xuất','<select name="template" data-change="print-template">'+U.option('staff','Phiếu xuất Nhân viên (A4)',d.kind)+U.option('student','Phiếu xuất Học sinh (A4)',d.kind)+'</select>')+fields;
+    fields+=staff?field('Thủ kho',input('keeper',d.keeper)):field('Người chuyển / Người lập phiếu',input('deliverer',d.deliverer));
+    if(!staff||linked)fields+=field('Người nhận',input('receiver',d.receiver));
+    let header=staff?'<th>Họ tên người nhận</th><th>Chức vụ</th><th>Áo xanh</th><th>Áo trắng</th><th>Size</th><th>Ghi chú</th>':'<th>Tên hàng</th><th>Code hàng</th><th>ĐVT</th><th>Số lượng xuất</th><th>Ghi chú</th>';
+    const body=d.rows.map((r,i)=>{
+      const key='r'+i+'-',text=(name,value,attr)=>input(key+name,value,attr);
+      let cells;
+      if(staff&&linked)cells='<td>'+E(d.receiver||'Chưa nhập người nhận')+'<div class="cell-sub">'+E(r.name)+' · '+E(r.sku)+'</div></td><td>'+text('role',r.role)+'</td><td colspan="2"><select name="'+key+'color">'+U.option('','— Chọn loại áo —',r.color)+U.option('blue','Áo xanh · SL '+r.qty,r.color)+U.option('white','Áo trắng · SL '+r.qty,r.color)+'</select></td><td>'+E(r.size)+'</td><td>'+text('note',r.note,'maxlength="500"')+'</td>';
+      else if(staff)cells=['person','role','blue','white','size','note'].map(name=>'<td>'+text(name,r[name],['blue','white'].includes(name)?'type="number" min="0" step="1"':'maxlength="500"')+'</td>').join('');
+      else cells=['name','code','unit','qty','note'].map(name=>'<td>'+text(name,r[name],name==='qty'?'type="number" min="0" step="1"'+readonly:'maxlength="500"'+(linked&&name!=='note'?' readonly':''))+'</td>').join('');
+      return '<tr><td>'+(i+1)+'</td>'+cells+(!linked?'<td>'+A('remove-print-row','Xóa',String(i),'small danger')+'</td>':'')+'</tr>';
+    }).join('');
+    U.modal(title(d.kind),'<form data-form="legacy-print"><div class="form-body"><div class="form-error" id="form-error" role="alert"></div><div class="note">'+(linked?'Đang dùng số lượng và SKU từ phiếu xuất đã lưu. Các thay đổi ở đây chỉ cập nhật thông tin trên mẫu in.':'Biểu mẫu điền/in theo mẫu cũ. Lưu nháp hoặc in mẫu này không tạo phiếu xuất và không trừ tồn kho.')+'</div><div class="form-grid">'+fields+'</div><div class="table-scroll print-editor-table"><table><thead><tr><th>STT</th>'+header+(!linked?'<th>Xóa</th>':'')+'</tr></thead><tbody>'+body+'</tbody></table></div><div class="actions spaced">'+(!linked?A('add-print-row','+ Thêm dòng'):'')+A('preview-print-form','Cập nhật bản xem trước')+'</div></div><div class="form-footer">'+A('close-modal','Đóng')+'<button type="submit" class="button">'+(linked?'Lưu thông tin mẫu in':'Lưu nháp')+'</button>'+A('print-old-form','In phiếu A4','','primary')+'</div></form><div id="legacy-preview" class="legacy-preview-scroll">'+render(d)+'</div>');
+    document.getElementById('modal').classList.add('wide-modal');
+  }
+  function open(kind,id){K.admin.require('manage');C.fail(['staff','student'].includes(kind),'Không tìm thấy mẫu in.');if(id){const doc=S.get().documents.find(d=>d.id===id&&d.type==='out');C.fail(doc,'Không tìm thấy phiếu xuất.');editing=fromDocument(doc,kind);}else editing=blank(kind);showEditor();}
+  function refresh(){const form=document.querySelector('form[data-form="legacy-print"]');if(form){editing=collect(form);document.getElementById('legacy-preview').innerHTML=render(editing);}}
+  function addRow(){refresh();C.fail(editing.rows.length<200,'Tối đa 200 dòng mỗi mẫu.');editing.rows.push(blankRow());showEditor();}
+  function removeRow(index){refresh();C.fail(editing.rows.length>1,'Giữ ít nhất một dòng trên phiếu.');editing.rows.splice(Number(index),1);showEditor();}
+  function save(form){
+    K.admin.require('manage');editing=collect(form);
+    if(editing.documentId){assertPrintable(editing);const data=C.copy(editing);S.transact('Cập nhật mẫu in '+data.documentId,db=>{const doc=db.documents.find(x=>x.id===data.documentId&&x.type==='out');C.fail(doc,'Không tìm thấy phiếu xuất.');doc.receiver=data.receiver;if(data.kind==='student')doc.deliverer=data.deliverer;const meta={template:data.kind,company:C.text(data.company),keeper:C.text(data.keeper),roles:{},notes:{},colors:{}};data.rows.forEach(r=>{C.fail(doc.lines.some(l=>l.movementId===r.id),'Dòng phiếu đã thay đổi.');meta.roles[r.id]=C.text(r.role);meta.notes[r.id]=C.text(r.note);if(r.color)meta.colors[r.id]=r.color;});doc.printForm=meta;});}
+    else{const data=validateDraft(C.copy(editing));S.transact('Lưu nháp '+title(data.kind),db=>{db.drafts['print-'+data.kind]=data;});}
+    U.toast(editing.documentId?'Đã lưu thông tin mẫu in.':'Đã lưu nháp biểu mẫu.');
+  }
+  function printCurrent(){K.admin.require('view:documents');refresh();if(!editing.documentId)validateDraft(editing);assertPrintable(editing);document.getElementById('print-area').innerHTML=render(editing);window.print();}
+  document.addEventListener('change',event=>{if(event.target.dataset.change==='print-template'){refresh();editing.kind=event.target.value;showEditor();}});
+  document.addEventListener('input',event=>{if(event.target.closest('form[data-form="legacy-print"]'))refresh();});
+  document.addEventListener('change',event=>{if(event.target.closest('form[data-form="legacy-print"]')&&event.target.dataset.change!=='print-template')refresh();});
+  const validate=C.validate;
+  C.validate=db=>{validate(db);['staff','student'].forEach(kind=>{const data=db.drafts['print-'+kind];if(data!=null){C.fail(data.kind===kind&&!data.documentId,'Bản nháp phiếu in không hợp lệ.');validateDraft(data);}});return db;};
+  K.printForms={POLICY,title,fromDocument,render,assertPrintable,validateDraft,open,refresh,addRow,removeRow,save,printCurrent};
+})(globalThis.KhoBAP);
+
+</script>
+  <script data-module="js/app.js">
+(function (K) {
+  'use strict';
+
+  const C = K.core,
+    U = K.ui,
+    S = K.store,
+    V = K.views,
+    F = K.forms;
+  let searchTimer;
+  function error(error) {
+    const box = document.getElementById('form-error') || document.getElementById('settings-error');
+    if (box) {
+      box.textContent = error.message || String(error);
+      box.scrollIntoView({
+        block: 'nearest'
+      });
+    } else U.toast(error.message || String(error), true);
+  }
+  function saved(message) {
+    U.close();
+    V.render();
+    U.toast(message);
+  }
+  function backup(raw) {
+    K.admin.require('admin');
+    const value = raw ? S.rawBackup() : S.backup();
+    U.download('KhoBAP-' + (raw ? 'du-lieu-tho-' : 'sao-luu-') + C.date() + '-' + Date.now() + '.json', JSON.stringify(value, null, 2));
+  }
+  function exportCSV(tab) {
+    K.admin.require('view:' + tab);
+    const db = S.get(),
+      rows = V.data(tab),
+      day = C.date();
+    let headers, values;
+    if (tab === 'inventory') {
+      headers = ['SKU', 'Tên hàng', 'Nhóm', 'Size', 'ĐVT', 'Tồn ban đầu', 'Nhập', 'Xuất', 'Tồn hiện tại', 'Ngưỡng cảnh báo', 'Ngừng dùng'];
+      values = rows.map(p => [p.sku, p.name, p.category, p.size, p.unit, p.opening, p.totalIn, p.totalOut, p.current, p.minStock, p.archived ? 'Có' : 'Không']);
+    } else if (tab === 'inbound' || tab === 'outbound') {
+      headers = ['Số phiếu', 'Ngày', 'SKU', 'Tên hàng', 'Số lượng', 'ĐVT', 'Đối tác', 'Ghi chú', 'Trạng thái', 'Mã nợ', 'Mã chứng từ'];
+      values = rows.map(m => [m.number, m.date, m.sku, m.product.name, m.qty, m.product.unit, m.partner, m.note, m.status, m.debtId, m.documentId]);
+    } else if (tab === 'debts') {
+      headers = ['Mã nợ', 'Cơ sở', 'Người nhận', 'Ngày', 'SKU', 'Tên hàng', 'Size', 'Tổng nợ', 'Đã trả', 'Còn nợ', 'Trạng thái', 'Ghi chú'];
+      values = rows.map(d => [d.id, U.branchName(db, d.branchId), d.person, d.date, d.sku, d.item, d.size, d.qty, d.fulfilled, d.remaining, d.status, d.note]);
+    } else if (tab === 'deliveries') {
+      headers = ['Mã giao hàng', 'Hệ thống', 'Cơ sở', 'Ngày giao', 'Địa chỉ', 'Người nhận', 'Điện thoại', 'Điện thoại dự phòng', 'Đồng phục', 'Ghi chú', 'Trạng thái', 'Chứng từ', 'Hoàn tất lúc'];
+      values = rows.map(d => [d.id, d.system, d.school, d.date, d.address, d.receiver, d.phone, d.backupPhone, d.uniform, d.note, d.status, d.documentId, d.deliveredAt]);
+    } else if (tab === 'branches') {
+      headers = ['Mã cơ sở', 'Tên cơ sở', 'Hệ thống', 'Địa chỉ', 'Người nhận / liên hệ', 'Điện thoại', 'Điện thoại dự phòng'];
+      values = rows.map(b => [b.id, b.name, b.system, b.address, b.receiver, b.phone, b.backupPhone]);
+    } else if (tab === 'reports') {
+      const f = U.filters(tab);
+      C.fail(C.validDate(f.start) && C.validDate(f.end) && f.start <= f.end, 'Khoảng ngày báo cáo không hợp lệ.');
+      headers = ['SKU', 'Tên hàng', 'Nhóm', 'Size', 'ĐVT', 'Từ ngày', 'Đến ngày', 'Tồn đầu kỳ', 'Nhập trong kỳ', 'Xuất trong kỳ', 'Tồn cuối kỳ'];
+      values = rows.map(p => [p.sku, p.name, p.category, p.size, p.unit, f.start, f.end, p.periodOpening, p.totalIn, p.totalOut, p.closing]);
+    } else return;
+    U.csv('KhoBAP-' + tab + '-' + day + '.csv', headers, values);
+    U.toast('Đã xuất ' + rows.length + ' dòng theo bộ lọc hiện tại, gồm tất cả các trang.');
+  }
+  function printDocument(id) {
+    K.admin.require('view:documents');
+    const doc = S.get().documents.find(d => d.id === id);
+    C.fail(doc, 'Không tìm thấy chứng từ.');
+    if (doc.type === 'out') K.printForms.assertPrintable(K.printForms.fromDocument(doc));
+    document.getElementById('print-area').innerHTML = F.documentHTML(doc);
+    window.print();
+  }
+  function printReport() {
+    K.admin.require('view:reports');
+    const f = U.filters('reports');
+    C.fail(C.validDate(f.start) && C.validDate(f.end) && f.start <= f.end, 'Khoảng ngày báo cáo không hợp lệ.');
+    const rows = V.data('reports');
+    document.getElementById('print-area').innerHTML = '<article class="print-preview"><h1>BÁO CÁO NHẬP — XUẤT — TỒN</h1><p>Kỳ ' + U.fmt(f.start) + ' – ' + U.fmt(f.end) + '</p><p>Nhóm: ' + U.escape(f.category || 'Tất cả') + ' · Tìm kiếm: ' + U.escape(f.q || 'Không lọc') + '</p>' + U.table('print-report', rows, V.reportColumns(), {
+      all: true
+    }) + '<p class="spaced">Chỉ gồm phiếu còn hiệu lực. Đơn vị tính được thể hiện riêng theo từng dòng.</p></article>';
+    window.print();
+  }
+  function importConfirm() {
+    const data = U.state.pendingImport;
+    C.fail(data, 'Chưa chọn bản sao lưu hợp lệ.');
+    U.confirm('Phục hồi dữ liệu', 'Thay thế dữ liệu hiện tại bằng ' + data.products.length + ' sản phẩm, ' + data.movements.length + ' giao dịch, ' + data.debts.length + ' khoản nợ và ' + data.deliveries.length + ' giao hàng? Một bản sao lưu hiện tại sẽ được tải trước khi áp dụng.', () => {
+      backup(S.isBlocked());
+      S.restore(data);
+      U.state.pendingImport = null;
+      S.notices.length = 0;
+      S.notices.push('Đã phục hồi dữ liệu. Hãy kiểm tra tồn kho và các chứng từ quan trọng.');
+      V.render();
+      U.toast('Phục hồi thành công.');
+    });
+  }
+  const actions = {
+    'open-print-staff': () => K.printForms.open('staff'),
+    'open-print-student': () => K.printForms.open('student'),
+    'edit-print-form': id => { const doc=S.get().documents.find(d=>d.id===id); C.fail(doc,'Không tìm thấy phiếu xuất.'); K.printForms.open(K.printForms.fromDocument(doc).kind,id); },
+    'preview-print-form': () => K.printForms.refresh(),
+    'add-print-row': () => K.printForms.addRow(),
+    'remove-print-row': index => K.printForms.removeRow(index),
+    'print-old-form': () => K.printForms.printCurrent(),
+    'new-user': () => K.adminUI.userForm(),
+    'create-account': () => K.adminUI.userForm(),
+    'edit-user': id => K.adminUI.userForm(id),
+    'toggle-user': id => {
+      K.admin.toggle(id);
+      V.render();
+      U.toast('Đã cập nhật trạng thái tài khoản.');
+    },
+    'change-password': () => K.adminUI.passwordForm(),
+    'logout': () => {
+      K.admin.logout();
+      U.close();
+      V.render();
+      document.getElementById('print-area').innerHTML = '';
+      U.toast('Đã đăng xuất.');
+    },
+    'export-audit': () => K.adminUI.exportAudit(),
+    'reset-settings': () => U.confirm('Đặt lại cấu hình', 'Khôi phục font Arial, cỡ 15 và các mặc định của ứng dụng? Tài khoản và dữ liệu kho được giữ nguyên.', () => {
+      S.transact('Đặt lại cấu hình mặc định', db => {
+        db.settings = {
+          ...C.DEFAULT_SETTINGS
+        };
+      }, 'admin');
+      U.state.sizes = {};
+      U.state.pages = {};
+      V.render();
+      U.toast('Đã đặt lại cấu hình.');
+    }),
+    'close-menu': () => {
+      document.body.classList.remove('menu-open');
+      document.getElementById('menu-button').setAttribute('aria-expanded', 'false');
+    },
+    'close-modal': () => {
+      U.state.pendingConfirm = null;
+      U.close();
+    },
+    'new-product': () => F.product(),
+    'edit-product': id => F.product(id),
+    'archive-product': id => {
+      const p = S.get().products.find(p => p.sku === id);
+      C.fail(p, 'Không tìm thấy mặt hàng.');
+      U.confirm(p.archived ? 'Mở lại sản phẩm' : 'Ngừng sử dụng sản phẩm', (p.archived ? 'Cho phép tạo phiếu mới với ' : 'Ngừng tạo phiếu mới với ') + p.sku + '? Lịch sử và số liệu tồn vẫn được giữ.', () => {
+        S.transact('Đổi trạng thái sản phẩm ' + id, db => C.archiveProduct(db, id));
+        V.render();
+        U.toast('Đã cập nhật trạng thái sản phẩm.');
+      });
+    },
+    'new-in': () => F.movement('in'),
+    'new-out': () => F.movement('out'),
+    'add-movement-line': () => F.addMovementLine(),
+    'remove-movement-line': id => F.removeMovementLine(id),
+    'new-debt': () => F.debt(),
+    'edit-debt': id => F.debt(id),
+    'pay-debt': id => F.payDebt(id),
+    'debt-history': id => F.debtHistory(id),
+    'delete-debt': id => U.confirm('Xóa khoản nợ nhập nhầm', 'Chỉ xóa được khoản chưa trả và chưa có phiếu kho liên kết. Xác nhận xóa khoản này?', () => {
+      S.transact('Xóa khoản nợ nhập nhầm ' + id, db => {
+        const d = db.debts.find(d => d.id === id);
+        C.fail(d && !d.legacyFulfilledQty && !db.movements.some(m => m.debtId === id), 'Khoản nợ có lịch sử trả hàng nên cần được giữ lại.');
+        db.debts = db.debts.filter(d => d.id !== id);
+      });
+      V.render();
+      U.toast('Đã xóa khoản nợ nhập nhầm.');
+    }),
+    'new-delivery': () => F.delivery(),
+    'edit-delivery': id => F.delivery(id),
+    'delivery-status': id => F.status(id),
+    'delivery-from-document': id => {
+      const found = S.get().deliveries.find(d => d.documentId === id && d.status !== 'cancelled');
+      if (found) F.delivery(found.id);else F.delivery('', id);
+    },
+    'view-document': id => F.documentView(id),
+    'edit-document': id => F.editDocument(id),
+    'print-document': id => printDocument(id),
+    'cancel-movement': id => F.cancelMovement(id),
+    'new-branch': () => F.branch(),
+    'edit-branch': id => F.branch(id),
+    'export-csv': tab => exportCSV(tab),
+    'print-report': () => printReport(),
+    'backup': () => {
+      C.fail(!S.isBlocked(), 'Dữ liệu đang bị khóa do lỗi. Hãy tải dữ liệu thô để bảo toàn bản hiện tại.');
+      backup(false);
+      U.toast('Đã tạo bản sao lưu JSON đầy đủ.');
+    },
+    'raw-backup': () => {
+      backup(true);
+      U.toast('Đã tạo tệp dữ liệu thô.');
+    },
+    'apply-import': () => importConfirm(),
+    'reset-empty': () => U.confirm('Bắt đầu với kho trống', 'Toàn bộ sản phẩm, phiếu kho, nợ, giao hàng và chứng từ trong bản mới sẽ được thay bằng kho trống. Một bản sao lưu hiện tại sẽ được tải trước. Dữ liệu ở các khóa bản cũ được giữ nguyên.', () => {
+      backup(S.isBlocked());
+      const next = C.empty();
+      next.settings = C.copy(C.settings(S.get()));
+      S.restore(next);
+      S.notices.length = 0;
+      V.render();
+      U.toast('Đã bắt đầu với kho trống.');
+    }),
+    'restore-demo': () => U.confirm('Nạp dữ liệu mẫu', 'Thay thế dữ liệu hiện tại bằng danh mục và dữ liệu mẫu của source ban đầu? Một bản sao lưu hiện tại sẽ được tải trước.', () => {
+      const data = S.migrate(C.copy(K.seed));
+      data.settings = C.copy(C.settings(S.get()));
+      data.meta.demo = true;
+      backup(S.isBlocked());
+      S.restore(data);
+      S.notices.length = 0;
+      S.notices.push('Đang dùng dữ liệu mẫu.');
+      V.render();
+      U.toast('Đã nạp dữ liệu mẫu.');
+    }),
+    'dismiss-notice': id => {
+      S.notices.splice(Number(id), 1);
+      U.notices();
+    },
+    'confirm': () => {
+      const cb = U.state.pendingConfirm;
+      C.fail(cb, 'Thao tác xác nhận đã hết hạn.');
+      cb();
+      U.state.pendingConfirm = null;
+      U.close();
+    },
+    'save-draft': () => {
+      const form = document.querySelector('#modal form');
+      C.fail(form && form.dataset.form === 'movement', 'Không tìm thấy phiếu đang soạn.');
+      const raw = F.movementData(form);
+      S.transact('Lưu nháp phiếu ' + raw.type, db => {
+        db.drafts[raw.type] = raw;
+      });
+      U.toast('Đã lưu nháp; bạn có thể đóng trang và tiếp tục sau.');
+      V.render();
+    }
+  };
+  async function submit(form) {
+    const type = form.dataset.form,
+      raw = type === 'movement' ? F.movementData(form) : Object.fromEntries(new FormData(form));
+    const box = document.getElementById('form-error');
+    if (box) box.textContent = '';
+    if (type === 'login') {
+      await K.admin.login(raw.username, raw.password);
+      form.reset();
+      if (U.state.tab === 'login' || !K.admin.can('view:' + U.state.tab)) {
+        U.state.tab = 'dashboard';
+        history.replaceState(null, '', '#dashboard');
+      }
+      V.render();
+      U.toast('Đăng nhập thành công.');
+      return;
+    }
+    if (type === 'admin-user') {
+      K.admin.require('admin');
+      C.fail(raw.password === raw.confirmPassword, 'Hai mật khẩu không khớp.');
+      await K.admin.saveUser(raw);
+      saved('Đã lưu tài khoản.');
+      return;
+    }
+    if (type === 'change-password') {
+      const user = K.admin.current();
+      C.fail(user, 'Vui lòng đăng nhập.');
+      C.fail(raw.password === raw.confirmPassword, 'Hai mật khẩu mới không khớp.');
+      await K.admin.changePassword(raw.currentPassword, raw.password);
+      saved('Đã đổi mật khẩu.');
+      return;
+    }
+    if (type === 'settings') {
+      K.admin.saveSettings(raw);
+      U.state.sizes = {};
+      U.state.pages = {};
+      V.render();
+      U.toast('Đã lưu cấu hình và cập nhật giao diện.');
+      return;
+    }
+    K.admin.require(['delivery', 'delivery-status'].includes(type) ? 'delivery' : 'manage');
+    if (type === 'legacy-print') { K.printForms.save(form); V.render(); return; }
+    if (type === 'product') {
+      S.transact('Lưu mặt hàng ' + raw.sku, db => C.product(db, raw));
+      saved('Đã lưu mặt hàng.');
+    } else if (type === 'movement' || type === 'payment') {
+      const doc = S.transact(type === 'payment' ? 'Xuất trả nợ ' + raw.debtId : 'Tạo phiếu ' + raw.type, db => {
+        const doc = C.movement(db, raw);
+        if (type === 'movement') delete db.drafts[raw.type];
+        return doc;
+      });
+      U.close();
+      V.render();
+      U.toast('Đã lưu phiếu và cập nhật tồn kho.');
+      F.documentView(doc.id);
+    } else if (type === 'debt') {
+      S.transact('Lưu khoản nợ ' + raw.person, db => C.debt(db, raw));
+      saved('Đã lưu khoản nợ.');
+    } else if (type === 'delivery') {
+      S.transact('Lưu giao hàng ' + raw.branch, db => C.delivery(db, raw), 'delivery');
+      saved('Đã lưu thông tin giao hàng.');
+    } else if (type === 'delivery-status') {
+      S.transact('Đổi trạng thái giao hàng ' + raw.id + ' → ' + raw.status, db => {
+        const d = C.deliveryStatus(db, raw.id, raw.status);
+        d.statusHistory = d.statusHistory || [];
+        d.statusHistory.push({
+          status: raw.status,
+          note: C.text(raw.statusNote),
+          at: new Date().toISOString()
+        });
+      }, 'delivery');
+      saved('Đã cập nhật trạng thái giao hàng.');
+    } else if (type === 'cancel-movement') {
+      S.transact('Hủy phiếu ' + raw.id + ': ' + raw.reason, db => C.cancelMovement(db, raw.id, raw.reason));
+      saved('Đã hủy phiếu; tồn kho và số còn nợ đã được tính lại.');
+    } else if (type === 'document') {
+      S.transact('Cập nhật thông tin ký ' + raw.id, db => {
+        const d = db.documents.find(d => d.id === raw.id);
+        C.fail(d, 'Không tìm thấy chứng từ.');
+        d.receiver = C.text(raw.receiver);
+        d.deliverer = C.text(raw.deliverer);
+        d.note = C.text(raw.note);
+      });
+      U.close();
+      V.render();
+      U.toast('Đã lưu thông tin phiếu in.');
+      F.documentView(raw.id);
+    } else if (type === 'branch') {
+      S.transact('Lưu cơ sở ' + raw.name, db => {
+        const name = C.text(raw.name);
+        C.fail(name, 'Tên cơ sở không được trống.');
+        C.fail(!db.branches.some(b => b.id !== raw.id && C.fold(b.name) === C.fold(name)), 'Tên cơ sở đã tồn tại.');
+        const b = raw.id ? db.branches.find(b => b.id === raw.id) : C.branch(db, name);
+        C.fail(b, 'Không tìm thấy cơ sở.');
+        Object.assign(b, {
+          name,
+          system: C.text(raw.system),
+          address: C.text(raw.address),
+          receiver: C.text(raw.receiver),
+          phone: C.text(raw.phone),
+          backupPhone: C.text(raw.backupPhone)
+        });
+        db.deliveries.filter(d => d.branchId === b.id).forEach(d => {
+          d.school = name;
+        });
+      });
+      saved('Đã lưu cơ sở.');
+    }
+  }
+  let importToken = 0;
+  async function importFile(file) {
+    const token = ++importToken;
+    C.fail(file && file.size <= 20 * 1024 * 1024, 'Chọn tệp JSON không quá 20 MB.');
+    U.state.pendingImport = null;
+    const parsed = S.parseBackup(await file.text());
+    if (token !== importToken || U.state.tab !== 'backup') return;
+    U.state.pendingImport = parsed;
+    const unresolved = parsed.debts.filter(d => !d.sku).length;
+    document.getElementById('restore-preview').innerHTML = '<div class="note">Tệp hợp lệ: ' + parsed.products.length + ' sản phẩm · ' + parsed.movements.length + ' giao dịch · ' + parsed.debts.length + ' khoản nợ · ' + parsed.deliveries.length + ' giao hàng · ' + parsed.documents.length + ' chứng từ.' + (unresolved ? '<br>' + unresolved + ' khoản nợ cần xác định SKU.' : '') + '</div>' + U.action('apply-import', 'Phục hồi bản này', '', 'primary');
+  }
+  function changed(target) {
+    const form = target.closest('form');
+    if (!form) return;
+    if (target.dataset.change === 'movement-sku') F.movementHint(target);
+    if (target.dataset.change === 'delivery-document') {
+      const db = S.get(),
+        doc = db.documents.find(d => d.id === target.value),
+        b = doc && db.branches.find(b => b.id === doc.branchId);
+      if (b) {
+        form.elements.branch.value = b.name;
+        form.elements.address.value = b.address || form.elements.address.value;
+        form.elements.phone.value = b.phone || form.elements.phone.value;
+        form.elements.backupPhone.value = b.backupPhone || '';
+        form.elements.system.value = b.system || '';
+        form.elements.receiver.value = doc.receiver || b.receiver || form.elements.receiver.value;
+        form.elements.uniform.value = doc.lines.filter(l => db.movements.some(m => m.id === l.movementId && m.status === 'active')).map(l => l.name + (l.size ? ' (Size ' + l.size + ')' : '') + ' × ' + l.qty).join('; ');
+      }
+    }
+    if (target.dataset.change === 'delivery-branch') {
+      const b = S.get().branches.find(b => C.fold(b.name) === C.fold(target.value));
+      if (b) ['address', 'receiver', 'phone', 'backupPhone', 'system'].forEach(k => {
+        if (b[k] && !form.elements[k].value) form.elements[k].value = b[k];
+      });
+    }
+  }
+  function updateFilter(target) {
+    const tab = target.dataset.tab,
+      key = target.dataset.filter;
+    U.filters(tab)[key] = target.value;
+    U.state.pages[tab] = 1;
+    const redraw = () => {
+      const focusKey = key,
+        selection = target.selectionStart;
+      V.render();
+      const replacement = document.querySelector('[data-filter="' + focusKey + '"][data-tab="' + tab + '"]');
+      if (replacement) {
+        replacement.focus();
+        if (replacement.type === 'search' && selection != null) replacement.setSelectionRange(selection, selection);
+      }
+    };
+    clearTimeout(searchTimer);
+    if (target.type === 'search') searchTimer = setTimeout(redraw, 160);else redraw();
+  }
+  function route() {
+    clearTimeout(searchTimer);
+    const next = location.hash.slice(1) || 'dashboard';
+    U.state.tab = V.names[next] ? next : 'dashboard';
+    document.body.classList.remove('menu-open');
+    document.getElementById('menu-button').setAttribute('aria-expanded', 'false');
+    U.close();
+    V.render();
+  }
+  document.addEventListener('click', event => {
+    const action = event.target.closest('[data-action]'),
+      page = event.target.closest('[data-page]');
+    if (event.target.closest('[data-nav]')) actions['close-menu']();
+    try {
+      if (action) {
+        event.preventDefault();
+        C.fail(actions[action.dataset.action], 'Thao tác chưa được hỗ trợ.');
+        if (!['close-modal', 'close-menu', 'confirm', 'dismiss-notice', 'logout', 'change-password'].includes(action.dataset.action)) K.admin.require(K.admin.actionPermission(action.dataset.action));
+        actions[action.dataset.action](action.dataset.id || '');
+      } else if (page) {
+        U.state.pages[page.dataset.tab] = Number(page.dataset.page);
+        V.render();
+      }
+    } catch (e) {
+      error(e);
+    }
+  });
+  document.addEventListener('submit', event => {
+    if (event.target.matches('[data-form]')) {
+      event.preventDefault();
+      const form = event.target;
+      if (form.dataset.busy) return;
+      form.dataset.busy = 'true';
+      const buttons = Array.from(form.querySelectorAll('button'));
+      buttons.forEach(b => b.disabled = true);
+      submit(form).catch(error).finally(() => {
+        delete form.dataset.busy;
+        buttons.forEach(b => b.disabled = false);
+      });
+    }
+  });
+  document.addEventListener('input', event => {
+    if (event.target.matches('input[data-filter]')) try {
+      updateFilter(event.target);
+    } catch (e) {
+      error(e);
+    }
+  });
+  document.addEventListener('change', event => {
+    const t = event.target;
+    try {
+      if (t.id === 'restore-file') {
+        U.state.pendingImport = null;
+        document.getElementById('restore-preview').textContent = 'Đang kiểm tra tệp…';
+        if (!t.files[0]) {
+          document.getElementById('restore-preview').textContent = 'Chưa chọn tệp.';
+          return;
+        }
+        importFile(t.files[0]).catch(e => {
+          const preview = document.getElementById('restore-preview');
+          if (preview) {
+            preview.textContent = 'Tệp không hợp lệ: ' + e.message;
+            U.toast(e.message, true);
+          }
+        });
+      } else if (t.matches('select[data-filter]')) updateFilter(t);else if (t.dataset.pageSize) {
+        U.state.sizes[t.dataset.pageSize] = Number(t.value);
+        U.state.pages[t.dataset.pageSize] = 1;
+        V.render();
+      } else if (t.dataset.change) changed(t);
+    } catch (e) {
+      error(e);
+    }
+  });
+  document.getElementById('menu-button').addEventListener('click', () => {
+    const open = document.body.classList.toggle('menu-open');
+    document.getElementById('menu-button').setAttribute('aria-expanded', String(open));
+  });
+  document.getElementById('modal').addEventListener('cancel', () => {
+    U.state.pendingConfirm = null;
+  });
+  window.addEventListener('hashchange', route);
+  window.addEventListener('storage', event => {
+    if (event.key === S.KEY) {
+      S.notices.push('Dữ liệu đã đổi ở tab khác. Tải lại trang trước khi sửa tiếp để tránh ghi đè.');
+      U.notices();
+      document.getElementById('save-state').textContent = '● Cần tải lại trang';
+      document.getElementById('save-state').classList.add('error');
+    }
+  });
+  window.addEventListener('afterprint', () => {
+    document.getElementById('print-area').innerHTML = '';
+  });
+  S.load();
+  route();
+  K.app = {
+    submit,
+    exportCSV,
+    importFile,
+    printDocument,
+    printReport,
+    actions,
+    route
+  };
+})(globalThis.KhoBAP);
+
+</script>
+</body>
+</html>
