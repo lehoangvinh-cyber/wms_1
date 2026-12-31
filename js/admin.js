@@ -15,8 +15,8 @@
   const users = db => ((db || S.get()).admin || {
     users: []
   }).users;
-  const configured = () => users().length > 0;
-  const current = () => session ? users().find(u => u.id === session.id && u.active && u.password.hash === session.hash) || null : null;
+  const configured = () => !!K.cloud || users().length > 0;
+  const current = () => K.cloud ? K.cloud.current() : session ? users().find(u => u.id === session.id && u.active && u.password.hash === session.hash) || null : null;
   function can(permission) {
     if (!configured()) return true;
     const u = current();
@@ -215,6 +215,7 @@
   }
   function saveSettings(raw) {
     requirePermission('admin');
+    if (K.cloud) return K.cloud.execute('settings', raw);
     S.transact('Cập nhật cấu hình hệ thống', db => {
       const config = {
         ...C.settings(db)
@@ -239,6 +240,7 @@
     logout,
     changePassword,
     actionPermission,
-    saveSettings
+    saveSettings,
+    ...(K.cloud ? K.cloud.accounts : {})
   };
 })(globalThis.KhoBAP);

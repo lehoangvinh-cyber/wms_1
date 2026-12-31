@@ -208,6 +208,7 @@
     return db;
   }
   function transact(action, fn, permission) {
+    C.fail(!K.cloud, 'Thao tác cần được lưu qua máy chủ.');
     if (K.admin) K.admin.require(permission || 'manage');
     const next = C.copy(db);
     const result = fn(next);
@@ -283,14 +284,14 @@
   K.store = {
     KEY,
     OLD,
-    load,
-    get: () => db,
+    load: () => K.cloud ? K.cloud.get() : load(),
+    get: () => K.cloud ? K.cloud.get() : db,
     isBlocked: () => blocked,
     notices,
     transact,
     parseBackup,
-    backup,
-    restore,
+    backup: () => K.cloud ? { ...backup(), database: C.copy(K.cloud.get()) } : backup(),
+    restore: data => K.cloud ? K.cloud.restore(data) : restore(data),
     rawBackup,
     migrate,
     hasConflict: () => signature(localStorage.getItem(KEY)) !== fingerprint

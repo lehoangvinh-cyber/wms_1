@@ -445,4 +445,11 @@
     delivery,
     deliveryStatus
   };
+  const C = K.core;
+  function validateDraft(data){
+    C.fail(['staff','student'].includes(data.kind)&&C.validDate(data.date)&&Array.isArray(data.rows)&&data.rows.length>0&&data.rows.length<=200,'Mẫu phiếu in không hợp lệ.');
+    ['company','branch','deliverer','receiver','keeper'].forEach(key=>C.fail(typeof data[key]==='string'&&data[key].length<=300,'Thông tin phiếu in quá dài hoặc không hợp lệ.'));
+    data.rows.forEach(r=>{C.fail(r&&typeof r==='object','Dòng phiếu in không hợp lệ.');['person','role','size','note','name','code','unit'].forEach(key=>C.fail(typeof r[key]==='string'&&r[key].length<=500,'Nội dung dòng in không hợp lệ.'));(data.kind==='staff'?['blue','white']:['qty']).forEach(key=>{if(r[key]!=='')C.integer(r[key],'Số lượng in',0);});});return data;
+  }
+  K.validateDraft = validateDraft;
 })(globalThis.KhoBAP = globalThis.KhoBAP || {});

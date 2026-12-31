@@ -77,9 +77,9 @@
   function importConfirm() {
     const data = U.state.pendingImport;
     C.fail(data, 'Chưa chọn bản sao lưu hợp lệ.');
-    U.confirm('Phục hồi dữ liệu', 'Thay thế dữ liệu hiện tại bằng ' + data.products.length + ' sản phẩm, ' + data.movements.length + ' giao dịch, ' + data.debts.length + ' khoản nợ và ' + data.deliveries.length + ' giao hàng? Một bản sao lưu hiện tại sẽ được tải trước khi áp dụng.', () => {
+    U.confirm('Phục hồi dữ liệu', 'Thay thế dữ liệu hiện tại bằng ' + data.products.length + ' sản phẩm, ' + data.movements.length + ' giao dịch, ' + data.debts.length + ' khoản nợ và ' + data.deliveries.length + ' giao hàng? Một bản sao lưu hiện tại sẽ được tải trước khi áp dụng.', async () => {
       backup(S.isBlocked());
-      S.restore(data);
+      await S.restore(data);
       U.state.pendingImport = null;
       S.notices.length = 0;
       S.notices.push('Đã phục hồi dữ liệu. Hãy kiểm tra tồn kho và các chứng từ quan trọng.');
@@ -98,26 +98,22 @@
     'new-user': () => K.adminUI.userForm(),
     'create-account': () => K.adminUI.userForm(),
     'edit-user': id => K.adminUI.userForm(id),
-    'toggle-user': id => {
-      K.admin.toggle(id);
+    'toggle-user': async id => {
+      await K.admin.toggle(id);
       V.render();
       U.toast('Đã cập nhật trạng thái tài khoản.');
     },
     'change-password': () => K.adminUI.passwordForm(),
-    'logout': () => {
-      K.admin.logout();
+    'logout': async () => {
+      await K.admin.logout();
       U.close();
       V.render();
       document.getElementById('print-area').innerHTML = '';
       U.toast('Đã đăng xuất.');
     },
     'export-audit': () => K.adminUI.exportAudit(),
-    'reset-settings': () => U.confirm('Đặt lại cấu hình', 'Khôi phục font Arial, cỡ 15 và các mặc định của ứng dụng? Tài khoản và dữ liệu kho được giữ nguyên.', () => {
-      S.transact('Đặt lại cấu hình mặc định', db => {
-        db.settings = {
-          ...C.DEFAULT_SETTINGS
-        };
-      }, 'admin');
+    'reset-settings': () => U.confirm('Đặt lại cấu hình', 'Khôi phục font Arial, cỡ 15 và các mặc định của ứng dụng? Tài khoản và dữ liệu kho được giữ nguyên.', async () => {
+      await K.execute('settings-reset', {});
       U.state.sizes = {};
       U.state.pages = {};
       V.render();
@@ -136,8 +132,8 @@
     'archive-product': id => {
       const p = S.get().products.find(p => p.sku === id);
       C.fail(p, 'Không tìm thấy mặt hàng.');
-      U.confirm(p.archived ? 'Mở lại sản phẩm' : 'Ngừng sử dụng sản phẩm', (p.archived ? 'Cho phép tạo phiếu mới với ' : 'Ngừng tạo phiếu mới với ') + p.sku + '? Lịch sử và số liệu tồn vẫn được giữ.', () => {
-        S.transact('Đổi trạng thái sản phẩm ' + id, db => C.archiveProduct(db, id));
+      U.confirm(p.archived ? 'Mở lại sản phẩm' : 'Ngừng sử dụng sản phẩm', (p.archived ? 'Cho phép tạo phiếu mới với ' : 'Ngừng tạo phiếu mới với ') + p.sku + '? Lịch sử và số liệu tồn vẫn được giữ.', async () => {
+        await K.execute('archive', id);
         V.render();
         U.toast('Đã cập nhật trạng thái sản phẩm.');
       });
@@ -150,12 +146,8 @@
     'edit-debt': id => F.debt(id),
     'pay-debt': id => F.payDebt(id),
     'debt-history': id => F.debtHistory(id),
-    'delete-debt': id => U.confirm('Xóa khoản nợ nhập nhầm', 'Chỉ xóa được khoản chưa trả và chưa có phiếu kho liên kết. Xác nhận xóa khoản này?', () => {
-      S.transact('Xóa khoản nợ nhập nhầm ' + id, db => {
-        const d = db.debts.find(d => d.id === id);
-        C.fail(d && !d.legacyFulfilledQty && !db.movements.some(m => m.debtId === id), 'Khoản nợ có lịch sử trả hàng nên cần được giữ lại.');
-        db.debts = db.debts.filter(d => d.id !== id);
-      });
+    'delete-debt': id => U.confirm('Xóa khoản nợ nhập nhầm', 'Chỉ xóa được khoản chưa trả và chưa có phiếu kho liên kết. Xác nhận xóa khoản này?', async () => {
+      await K.execute('delete-debt', id);
       V.render();
       U.toast('Đã xóa khoản nợ nhập nhầm.');
     }),
@@ -184,21 +176,21 @@
       U.toast('Đã tạo tệp dữ liệu thô.');
     },
     'apply-import': () => importConfirm(),
-    'reset-empty': () => U.confirm('Bắt đầu với kho trống', 'Toàn bộ sản phẩm, phiếu kho, nợ, giao hàng và chứng từ trong bản mới sẽ được thay bằng kho trống. Một bản sao lưu hiện tại sẽ được tải trước. Dữ liệu ở các khóa bản cũ được giữ nguyên.', () => {
+    'reset-empty': () => U.confirm('Bắt đầu với kho trống', 'Toàn bộ sản phẩm, phiếu kho, nợ, giao hàng và chứng từ trong bản mới sẽ được thay bằng kho trống. Một bản sao lưu hiện tại sẽ được tải trước. Dữ liệu ở các khóa bản cũ được giữ nguyên.', async () => {
       backup(S.isBlocked());
       const next = C.empty();
       next.settings = C.copy(C.settings(S.get()));
-      S.restore(next);
+      await S.restore(next);
       S.notices.length = 0;
       V.render();
       U.toast('Đã bắt đầu với kho trống.');
     }),
-    'restore-demo': () => U.confirm('Nạp dữ liệu mẫu', 'Thay thế dữ liệu hiện tại bằng danh mục và dữ liệu mẫu của source ban đầu? Một bản sao lưu hiện tại sẽ được tải trước.', () => {
+    'restore-demo': () => U.confirm('Nạp dữ liệu mẫu', 'Thay thế dữ liệu hiện tại bằng danh mục và dữ liệu mẫu của source ban đầu? Một bản sao lưu hiện tại sẽ được tải trước.', async () => {
       const data = S.migrate(C.copy(K.seed));
       data.settings = C.copy(C.settings(S.get()));
       data.meta.demo = true;
       backup(S.isBlocked());
-      S.restore(data);
+      await S.restore(data);
       S.notices.length = 0;
       S.notices.push('Đang dùng dữ liệu mẫu.');
       V.render();
@@ -208,20 +200,18 @@
       S.notices.splice(Number(id), 1);
       U.notices();
     },
-    'confirm': () => {
+    'confirm': async () => {
       const cb = U.state.pendingConfirm;
       C.fail(cb, 'Thao tác xác nhận đã hết hạn.');
-      cb();
       U.state.pendingConfirm = null;
+      await cb();
       U.close();
     },
-    'save-draft': () => {
+    'save-draft': async () => {
       const form = document.querySelector('#modal form');
       C.fail(form && form.dataset.form === 'movement', 'Không tìm thấy phiếu đang soạn.');
       const raw = F.movementData(form);
-      S.transact('Lưu nháp phiếu ' + raw.type, db => {
-        db.drafts[raw.type] = raw;
-      });
+      await K.execute('draft', raw);
       U.toast('Đã lưu nháp; bạn có thể đóng trang và tiếp tục sau.');
       V.render();
     }
@@ -258,7 +248,7 @@
       return;
     }
     if (type === 'settings') {
-      K.admin.saveSettings(raw);
+      await K.admin.saveSettings(raw);
       U.state.sizes = {};
       U.state.pages = {};
       V.render();
@@ -266,71 +256,36 @@
       return;
     }
     K.admin.require(['delivery', 'delivery-status'].includes(type) ? 'delivery' : 'manage');
-    if (type === 'legacy-print') { K.printForms.save(form); V.render(); return; }
+    if (type === 'legacy-print') { await K.printForms.save(form); V.render(); return; }
     if (type === 'product') {
-      S.transact('Lưu mặt hàng ' + raw.sku, db => C.product(db, raw));
+      await K.execute('product', raw);
       saved('Đã lưu mặt hàng.');
     } else if (type === 'movement' || type === 'payment') {
-      const doc = S.transact(type === 'payment' ? 'Xuất trả nợ ' + raw.debtId : 'Tạo phiếu ' + raw.type, db => {
-        const doc = C.movement(db, raw);
-        if (type === 'movement') delete db.drafts[raw.type];
-        return doc;
-      });
+      const doc = await K.execute('movement', {type,raw});
       U.close();
       V.render();
       U.toast('Đã lưu phiếu và cập nhật tồn kho.');
       F.documentView(doc.id);
     } else if (type === 'debt') {
-      S.transact('Lưu khoản nợ ' + raw.person, db => C.debt(db, raw));
+      await K.execute('debt', raw);
       saved('Đã lưu khoản nợ.');
     } else if (type === 'delivery') {
-      S.transact('Lưu giao hàng ' + raw.branch, db => C.delivery(db, raw), 'delivery');
+      await K.execute('delivery', raw);
       saved('Đã lưu thông tin giao hàng.');
     } else if (type === 'delivery-status') {
-      S.transact('Đổi trạng thái giao hàng ' + raw.id + ' → ' + raw.status, db => {
-        const d = C.deliveryStatus(db, raw.id, raw.status);
-        d.statusHistory = d.statusHistory || [];
-        d.statusHistory.push({
-          status: raw.status,
-          note: C.text(raw.statusNote),
-          at: new Date().toISOString()
-        });
-      }, 'delivery');
+      await K.execute('delivery-status', raw);
       saved('Đã cập nhật trạng thái giao hàng.');
     } else if (type === 'cancel-movement') {
-      S.transact('Hủy phiếu ' + raw.id + ': ' + raw.reason, db => C.cancelMovement(db, raw.id, raw.reason));
+      await K.execute('cancel', raw);
       saved('Đã hủy phiếu; tồn kho và số còn nợ đã được tính lại.');
     } else if (type === 'document') {
-      S.transact('Cập nhật thông tin ký ' + raw.id, db => {
-        const d = db.documents.find(d => d.id === raw.id);
-        C.fail(d, 'Không tìm thấy chứng từ.');
-        d.receiver = C.text(raw.receiver);
-        d.deliverer = C.text(raw.deliverer);
-        d.note = C.text(raw.note);
-      });
+      await K.execute('document', raw);
       U.close();
       V.render();
       U.toast('Đã lưu thông tin phiếu in.');
       F.documentView(raw.id);
     } else if (type === 'branch') {
-      S.transact('Lưu cơ sở ' + raw.name, db => {
-        const name = C.text(raw.name);
-        C.fail(name, 'Tên cơ sở không được trống.');
-        C.fail(!db.branches.some(b => b.id !== raw.id && C.fold(b.name) === C.fold(name)), 'Tên cơ sở đã tồn tại.');
-        const b = raw.id ? db.branches.find(b => b.id === raw.id) : C.branch(db, name);
-        C.fail(b, 'Không tìm thấy cơ sở.');
-        Object.assign(b, {
-          name,
-          system: C.text(raw.system),
-          address: C.text(raw.address),
-          receiver: C.text(raw.receiver),
-          phone: C.text(raw.phone),
-          backupPhone: C.text(raw.backupPhone)
-        });
-        db.deliveries.filter(d => d.branchId === b.id).forEach(d => {
-          d.school = name;
-        });
-      });
+      await K.execute('branch', raw);
       saved('Đã lưu cơ sở.');
     }
   }
@@ -397,7 +352,7 @@
     U.close();
     V.render();
   }
-  document.addEventListener('click', event => {
+  document.addEventListener('click', async event => {
     const action = event.target.closest('[data-action]'),
       page = event.target.closest('[data-page]');
     if (event.target.closest('[data-nav]')) actions['close-menu']();
@@ -406,7 +361,7 @@
         event.preventDefault();
         C.fail(actions[action.dataset.action], 'Thao tác chưa được hỗ trợ.');
         if (!['close-modal', 'close-menu', 'confirm', 'dismiss-notice', 'logout', 'change-password'].includes(action.dataset.action)) K.admin.require(K.admin.actionPermission(action.dataset.action));
-        actions[action.dataset.action](action.dataset.id || '');
+        await actions[action.dataset.action](action.dataset.id || '');
       } else if (page) {
         U.state.pages[page.dataset.tab] = Number(page.dataset.page);
         V.render();
@@ -471,7 +426,7 @@
   });
   window.addEventListener('hashchange', route);
   window.addEventListener('storage', event => {
-    if (event.key === S.KEY) {
+    if (!K.cloud && event.key === S.KEY) {
       S.notices.push('Dữ liệu đã đổi ở tab khác. Tải lại trang trước khi sửa tiếp để tránh ghi đè.');
       U.notices();
       document.getElementById('save-state').textContent = '● Cần tải lại trang';
@@ -481,6 +436,7 @@
   window.addEventListener('afterprint', () => {
     document.getElementById('print-area').innerHTML = '';
   });
+  if (K.cloud) K.cloud.start();
   S.load();
   route();
   K.app = {

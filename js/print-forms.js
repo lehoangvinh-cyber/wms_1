@@ -30,11 +30,7 @@
     return '<article class="print-preview legacy-sheet legacy-student" data-print-template="student">'+warning+'<div class="legacy-student-top"><span>Đơn vị / <i>Company name</i> : <strong>'+cell(data.company)+'</strong></span><strong>'+cell(data.branch)+'</strong></div>'+extraHeader()+'<h1>PHIẾU XUẤT KHO / <i>STOCK TRANSFER</i></h1><div class="legacy-student-date">Ngày ...'+cell(day)+'... tháng ...'+cell(month)+'... năm '+cell(year)+'......</div><div class="legacy-people"><div><span>Họ tên người chuyển hàng/ Deliverer ( Bộ Phận ) :</span><span class="legacy-dots">'+cell(data.deliverer)+'</span></div><div><span>Họ tên người nhận hàng / Receiver ( Bộ Phận ):</span><span class="legacy-dots">'+cell(data.receiver)+'</span></div></div><table class="legacy-table legacy-student-table"><colgroup><col style="width:6%"><col style="width:39%"><col style="width:18%"><col style="width:8%"><col style="width:13%"><col style="width:16%"></colgroup><thead><tr><th>STT<br><i>No.</i></th><th>Tên hàng ( theo Phần mềm )</th><th><i>Code hàng<br>(theo Phần mềm)</i></th><th>ĐVT</th><th>Số lượng xuất</th><th>Ghi chú</th></tr><tr><td>A</td><td>B</td><td>C</td><td>D</td><td>2</td><td>3</td></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td colspan="2"><strong>Tổng cộng / </strong><i>Total amount</i></td><td>X</td><td>X</td><td><strong>'+N(total)+'</strong></td><td>X</td></tr></tfoot></table><div class="legacy-signatures legacy-signatures-student"><div><strong>Người lập phiếu</strong><span>(Ký, họ tên)</span><span class="legacy-signed-name">'+cell(data.deliverer)+'</span></div><div><strong>Người nhận hàng</strong><span>(Ký, họ tên)</span></div></div></article>';
   }
   function assertPrintable(data){if(data.kind==='staff'&&data.documentId)C.fail(data.rows.every(r=>r.cancelled||['blue','white'].includes(r.color)),'Có hàng chưa phân loại áo xanh/áo trắng. Mở Chỉnh mẫu in để chọn đúng loại áo, hoặc dùng mẫu học sinh để hiển thị đầy đủ tên hàng.');}
-  function validateDraft(data){
-    C.fail(['staff','student'].includes(data.kind)&&C.validDate(data.date)&&Array.isArray(data.rows)&&data.rows.length>0&&data.rows.length<=200,'Mẫu phiếu in không hợp lệ.');
-    ['company','branch','deliverer','receiver','keeper'].forEach(key=>C.fail(typeof data[key]==='string'&&data[key].length<=300,'Thông tin phiếu in quá dài hoặc không hợp lệ.'));
-    data.rows.forEach(r=>{C.fail(r&&typeof r==='object','Dòng phiếu in không hợp lệ.');['person','role','size','note','name','code','unit'].forEach(key=>C.fail(typeof r[key]==='string'&&r[key].length<=500,'Nội dung dòng in không hợp lệ.'));(data.kind==='staff'?['blue','white']:['qty']).forEach(key=>{if(r[key]!=='')C.integer(r[key],'Số lượng in',0);});});return data;
-  }
+  const validateDraft=K.validateDraft;
   function input(name,value,attrs){return '<input name="'+name+'" value="'+E(value||'')+'" '+(attrs||'type="text" maxlength="300"')+'>';}
   const field=(label,html)=>'<label class="field"><span>'+E(label)+'</span>'+html+'</label>';
   function collect(form){
@@ -65,10 +61,10 @@
   function refresh(){const form=document.querySelector('form[data-form="legacy-print"]');if(form){editing=collect(form);document.getElementById('legacy-preview').innerHTML=render(editing);}}
   function addRow(){refresh();C.fail(editing.rows.length<200,'Tối đa 200 dòng mỗi mẫu.');editing.rows.push(blankRow());showEditor();}
   function removeRow(index){refresh();C.fail(editing.rows.length>1,'Giữ ít nhất một dòng trên phiếu.');editing.rows.splice(Number(index),1);showEditor();}
-  function save(form){
+  async function save(form){
     K.admin.require('manage');editing=collect(form);
-    if(editing.documentId){assertPrintable(editing);const data=C.copy(editing);S.transact('Cập nhật mẫu in '+data.documentId,db=>{const doc=db.documents.find(x=>x.id===data.documentId&&x.type==='out');C.fail(doc,'Không tìm thấy phiếu xuất.');doc.receiver=data.receiver;if(data.kind==='student')doc.deliverer=data.deliverer;const meta={template:data.kind,company:C.text(data.company),keeper:C.text(data.keeper),roles:{},notes:{},colors:{}};data.rows.forEach(r=>{C.fail(doc.lines.some(l=>l.movementId===r.id),'Dòng phiếu đã thay đổi.');meta.roles[r.id]=C.text(r.role);meta.notes[r.id]=C.text(r.note);if(r.color)meta.colors[r.id]=r.color;});doc.printForm=meta;});}
-    else{const data=validateDraft(C.copy(editing));S.transact('Lưu nháp '+title(data.kind),db=>{db.drafts['print-'+data.kind]=data;});}
+    if(editing.documentId){assertPrintable(editing);const data=C.copy(editing);await K.execute('print', data);}
+    else{const data=validateDraft(C.copy(editing));await K.execute('print-draft', data);}
     U.toast(editing.documentId?'Đã lưu thông tin mẫu in.':'Đã lưu nháp biểu mẫu.');
   }
   function printCurrent(){K.admin.require('view:documents');refresh();if(!editing.documentId)validateDraft(editing);assertPrintable(editing);document.getElementById('print-area').innerHTML=render(editing);window.print();}
