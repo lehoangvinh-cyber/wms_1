@@ -1,0 +1,8 @@
+project_id = "khobap"
+
+[auth]
+enable_signup = false
+
+[functions.warehouse]
+# The handler validates the bearer token with auth.getUser before every RPC.
+verify_jwt = false
