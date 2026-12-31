@@ -6,7 +6,18 @@
   "scripts": {
     "test": "node --test tests/core.test.cjs tests/admin.test.cjs tests/print-forms.test.cjs tests/multi-items.test.cjs",
     "test:browser": "node --test tests/browser.test.cjs tests/admin-browser.test.cjs tests/multi-items-browser.test.cjs tests/accounts-browser.test.cjs",
-    "build": "node build.cjs"
+    "build": "node build.cjs",
+    "test:cloud": "node --test tests/cloud.test.cjs",
+    "build:cloud": "node cloud-build.cjs",
+    "test:cloud-browser": "node --test tests/cloud-browser.test.cjs"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
+  }
 }

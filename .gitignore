@@ -7,3 +7,6 @@ test-results/
 playwright-report/
 .DS_Store
 Thumbs.db
+/supabase/functions/warehouse/index.ts
+/supabase/.temp/
+/public-cloud/
